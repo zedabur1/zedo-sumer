@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zedo Sumer</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#06163f">
+<style>
+/* Layout: phone-first single column, bottom tabs. Colors: school-night blue to sky */
+:root{--bg:#eef5fd;--card:#fff;--fg:#0d1b33;--mut:#56688a;--line:#d5e2f3;--pri:#1457c8;--sky:#4fc3f7;--sun:#ffc53d;--red:#d92d3a;--ok:#13805a;--on:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08101f;--card:#111d34;--fg:#e8f0ff;--mut:#9db0d3;--line:#243557;--pri:#4d8dff;--ok:#4cc99a;--on:#061022;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#08101f;--card:#111d34;--fg:#e8f0ff;--mut:#9db0d3;--line:#243557;--pri:#4d8dff;--ok:#4cc99a;--on:#061022;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "Noto Sans Ethiopic",system-ui,sans-serif}
+#app{max-width:520px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 96px}
+h1,h2,h3{margin:0;line-height:1.3}h2{font-size:19px;margin:18px 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:var(--on);font-weight:700}
+button.alt{background:transparent;color:var(--pri);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13px}
+.hero{border-radius:24px;background:linear-gradient(170deg,#06163f,#1457c8 55%,#7fd3fb);color:#fff;text-align:center;padding:28px 18px;display:grid;gap:14px}
+.hero h1{font-size:34px}.hero button{background:#fff;color:#0a2a6b}.hero button.alt{background:transparent;color:#fff;border-color:#fff}
+.hero svg{width:100%;max-width:320px;margin:auto}
+header{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#06163f,#1b6fd8);color:#fff;border-radius:16px;padding:12px 14px}
+header button{background:#ffffff22;color:#fff;padding:6px 12px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#1457c8,#4fc3f7);flex:none}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:12px 0}
+.story{background:none;color:var(--fg);padding:0;display:grid;justify-items:center;font-size:12px;font-weight:400}
+.story .av{width:58px;height:58px;border:3px solid var(--sun)}
+.pic{border-radius:12px;overflow:hidden}.pic svg{display:block;width:100%}
+.men{color:var(--pri);font-weight:700}
+.badge{background:#d92d3a;color:#fff;border-radius:99px;font-size:11px;padding:1px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:104px;background:none;color:var(--mut);padding:6px 2px;font-size:12px;display:grid;justify-items:center;gap:2px}
+nav button[aria-current=page]{color:var(--pri)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msg{background:var(--bg);border-radius:12px;padding:8px 12px}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.ring{width:140px;margin:auto}
+.note{border:1px dashed var(--sun);border-radius:12px;padding:8px 12px;font-size:13px;margin:10px 0}
+label.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}label.sw input{width:20px;height:20px;flex:none}
+img.pp{width:100%;border-radius:12px}pre{white-space:pre-wrap}
+body.big #app{zoom:1.15}body.bold{font-weight:600}body.compact .card{padding:8px;gap:6px;margin-bottom:6px}body.compact .stories{padding:6px 0}
+body.square *{border-radius:3px!important}body.nomotion *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.contrast{--mut:var(--fg);--line:var(--mut)}body.nostory .stories,body.nopic .pp,body.nolikes .lk,body.nocom .cm,body.noava .card .av,body.nobadge .badge,body.noart .hero svg{display:none!important}
+body.wide #app{max-width:760px}body.spaced{line-height:1.9}
+</style><style>body{margin:0}</style></head><body><div id="app">በመጫን ላይ…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const school=`<svg viewBox="0 0 320 170" role="img" aria-label="ትምህርት ቤት">
+<circle cx="265" cy="38" r="22" fill="#ffc53d"/><path d="M20 55q12-18 30-8q14-14 28 4q18 0 18 14H20z" fill="#ffffff" opacity=".7"/>
+<path d="M0 150Q80 125 160 145T320 138V170H0z" fill="#1f9d74"/>
+<rect x="75" y="75" width="170" height="75" fill="#fff"/><path d="M62 78L160 30l98 48z" fill="#ffc53d"/>
+<circle cx="160" cy="60" r="11" fill="#fff"/><path d="M160 53v7h5" stroke="#06163f" stroke-width="2" fill="none"/>
+<path d="M160 30V8" stroke="#fff" stroke-width="3"/><path d="M161 9h26l-7 7 7 7h-26z" fill="#4fc3f7"/>
+<path d="M144 150v-35q16-18 32 0v35z" fill="#1457c8"/>
+<g fill="#4fc3f7"><path d="M88 90h20v20H88zM116 90h20v20h-20zM184 90h20v20h-20zM212 90h20v20h-20zM88 120h20v18H88zM116 120h20v18h-20zM184 120h20v18h-20zM212 120h20v18h-20z"/></g></svg>`;
+const icons={feed:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',groups:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-9 14-9 14 0M17 5a3 3 0 010 6M19 14q3 2 3 7"/>',result:'<path d="M4 20V11M12 20V4M20 20v-7"/>',exam:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>',manage:'<path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',settings:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-10 16-10 16 0"/>'};
+const names={feed:'ዋና',groups:'ቡድኖች',result:'ውጤት',exam:'ፈተና',manage:'ማናጀር',settings:'መቼት'};
+const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rich=s=>esc(s).replace(/@[^\s!?.,።፣&]+/g,'<span class="men">$&</span>');
+const av=n=>`<span class="av">${esc([...(n||'?')][0])}</span>`;
+const btn=(label,a,id='',alt='')=>`<button class="${alt}" data-a="${a}" data-id="${esc(id)}">${label}</button>`;
+const input=(id,label,type='text',extra='')=>`<input id="${id}" type="${type}" aria-label="${label}" placeholder="${label}" ${extra}>`;
+const card=h=>`<div class="card">${h}</div>`;
+const RN={student:'ተማሪ',parent:'ወላጅ',teacher:'መምህር',manager:'ማናጀር'};
+const C=window.ZEDO||{};
+let db,me=null,tab=null,page='welcome',group=null,story=null,seq=0,people={},shownMark=null,qCount=1;
+
+// ዳታቤዝ ጥያቄ፦ ስህተት ካለ ወደ ተጠቃሚው ይወጣል
+async function q(p){const{data,error}=await p;if(error)throw error;return data}
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:9;background:#06163f;color:#fff;padding:12px;border-radius:12px;text-align:center';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4500)}
+const sett=()=>me?.settings||{};
+function applySettings(){const s=sett(),r=document.documentElement;if('dark'in s)r.dataset.theme=s.dark?'dark':'light';else delete r.dataset.theme;
+ for(const k of Object.keys(TOGGLES))document.body.classList.toggle(k,!!s[k]);
+ if(s.accent)r.style.setProperty('--pri',s.accent);else r.style.removeProperty('--pri')}
+
+async function loadMe(){const{data}=await db.auth.getSession();if(!data.session){me=null;return}
+ me=await q(db.from('profiles').select('*').eq('id',data.session.user.id).single());me.email=data.session.user.email}
+
+const V={};
+V.welcome=()=>`<div class="hero">${school}<h1>Zedo Sumer</h1><div>ተማሪ፣ ወላጅ እና መምህር በአንድ ቦታ</div>${btn('ይመዝገቡ','page','register')}${btn('ግባ','page','login','alt')}${btn('ስለ እኛ','page','about','alt')}</div>`;
+V.about=()=>`<h2>ስለ ዜዶ ሱመር</h2>${card('<p>ተማሪዎችን፣ ወላጆችን እና መምህራንን የሚያገናኝ የትምህርት ቤት መድረክ። ዜና ማጋራት፣ በቡድን መማር፣ ውጤት ማየት እና ፈተና መውሰድ።</p>'+btn('ተመለስ','page','welcome'))}`;
+V.register=()=>`<h2>ምዝገባ</h2>${card(input('rn','ሙሉ ስም','text','maxlength="40"')+`<select id="rr" aria-label="ሚና"><option value="student">ተማሪ</option><option value="parent">ወላጅ</option><option value="teacher">መምህር</option></select>`+input('em','ኢሜይል','email')+input('pw','የይለፍ ቃል (ቢያንስ 8)','password')+btn('ተመዝገብ','signup')+btn('ተመለስ','page','welcome','alt'))}`;
+V.login=()=>`<h2>ግባ</h2>${card(input('em','ኢሜይል','email')+input('pw','የይለፍ ቃል','password')+btn('ግባ','login')+btn('ተመለስ','page','welcome','alt'))}`;
+
+V.feed=async()=>{const[posts,likes,coms]=await Promise.all([q(db.from('posts').select('*').order('id',{ascending:false}).limit(60)),q(db.from('likes').select('*')),q(db.from('comments').select('*').order('id'))]);
+ const stories=posts.filter(p=>p.is_story),st=stories.find(p=>p.id==story);
+ const urls={};await Promise.all(posts.filter(p=>p.image_path).map(async p=>{const{data}=await db.storage.from('media').createSignedUrl(p.image_path,3600);if(data)urls[p.id]=data.signedUrl}));
+ const img=p=>urls[p.id]?`<img class="pp" src="${esc(urls[p.id])}" alt="የተለጠፈ ፎቶ">`:'';
+ const del=p=>p.author===me.id||me.role==='manager';
+ return `<div class="stories">${stories.map(s=>`<button class="story" data-a="story" data-id="${s.id}">${av(name(s.author))}${esc(name(s.author))}</button>`).join('')}</div>
+${st?card(`<b>${esc(name(st.author))}</b><div>${rich(st.body)}</div>${img(st)}`+btn('ዝጋ','story','','alt')+(del(st)?btn('ሰርዝ','delPost',st.id,'alt'):'')):''}
+${card(`<textarea id="np" rows="2" maxlength="3000" aria-label="አዲስ ጽሑፍ" placeholder="ምን አዲስ ነገር አለ? @ስም ብለው ይጥቀሱ"></textarea><label class="mut">ፎቶ (እስከ 3MB)${input('ph','ፎቶ','file','accept="image/jpeg,image/png,image/webp"')}</label><div class="row">${btn('ለጥፍ','post','0')}${btn('ወደ ስቶሪ','post','1','alt')}</div>`)}
+${posts.filter(p=>!p.is_story).map(p=>{const l=likes.filter(x=>x.post_id===p.id),mine=l.some(x=>x.user_id===me.id),cs=coms.filter(c=>c.post_id===p.id);
+ return card(`<div class="row">${av(name(p.author))}<b class="grow">${esc(name(p.author))}</b>${del(p)?btn('ሰርዝ','delPost',p.id,'alt'):''}</div>${p.body.includes('@'+me.name.split(' ')[0])?'<div><span class="badge">ተጠቅሰዋል</span></div>':''}<div>${rich(p.body)}</div>${img(p)}
+<div class="lk">${btn('ወደድኩ '+l.length,mine?'unlike':'like',p.id,mine?'':'alt')}</div><div class="cm" style="display:grid;gap:8px">${cs.map(c=>`<div class="msg"><b>${esc(name(c.author))}</b> ${rich(c.body)} ${c.author===me.id||me.role==='manager'?btn('×','delCom',c.id,'alt'):''}</div>`).join('')}<div class="row"><input class="grow" id="c${p.id}" aria-label="አስተያየት" placeholder="አስተያየት">${btn('ላክ','comment',p.id,'alt')}</div></div>`)}).join('')||card('እስካሁን ጽሑፍ የለም። የመጀመሪያውን ይለጥፉ።')}`};
+const name=id=>people[id]?.name||'ተጠቃሚ';
+
+V.groups=async()=>{const gs=await q(db.from('groups').select('*').order('id'));const g=gs.find(x=>x.id==group);
+ if(!g)return `<h2>ቡድኖች</h2>${me.role==='teacher'?card(input('gn','የአዲስ ቡድን ስም (ለምሳሌ፦ 8ኛ ሀ ሂሳብ)','text','maxlength="60"')+btn('ቡድን ፍጠር','newGroup')):''}${gs.map(x=>card(`<div class="row">${av(x.name)}<b class="grow">${esc(x.name)}</b>${btn('ክፈት','open',x.id)}</div>`)).join('')||card(me.role==='parent'?'ቡድኖች ለተማሪዎችና ለመምህራን ናቸው።':'እስካሁን በቡድን ውስጥ የሉም።')}`;
+ const[ms,mem]=await Promise.all([q(db.from('messages').select('*').eq('group_id',g.id).order('id',{ascending:false}).limit(100)),q(db.from('group_members').select('*').eq('group_id',g.id))]);
+ const own=g.owner===me.id,ids=mem.map(m=>m.user_id);
+ const others=Object.values(people).filter(p=>p.status==='approved'&&(p.role==='student'||p.role==='teacher')&&!ids.includes(p.id));
+ return `<h2>${esc(g.name)}</h2>${btn('ተመለስ','open','','alt')}
+<details class="card"><summary>አባላት (${ids.length})</summary>${ids.map(i=>`<div class="row"><span class="grow">${esc(name(i))}</span>${own&&i!==me.id?btn('አስወጣ','kick',i,'alt'):''}</div>`).join('')}${own?`<select id="am" aria-label="አባል">${others.map(p=>`<option value="${p.id}">${esc(p.name)} (${RN[p.role]})</option>`).join('')}</select>${btn('አባል ጨምር','addMember')}${btn('ቡድኑን ሰርዝ','delGroup',g.id,'alt')}`:''}</details>
+<div class="card" id="msgs">${ms.reverse().map(m=>`<div class="msg"><b>${esc(name(m.author))}</b><div>${rich(m.body)}</div>${m.author===me.id||own?btn('ሰርዝ','delMsg',m.id,'alt'):''}</div>`).join('')||'<div class="mut">መልእክት የለም።</div>'}</div>
+${card(`<textarea id="gm" rows="2" maxlength="3000" aria-label="መልእክት" placeholder="${own?'የትምህርት ማስታወሻ ያጋሩ':'መልእክት ይጻፉ'}"></textarea>${btn('ላክ','send')}`)}`};
+
+function report(m){const tot=+m.assignment+ +m.exam+ +m.notebook,L=2*Math.PI*52;return card(`<b>${esc(name(m.student_id))} · ${esc(m.subject)} · ${esc(m.class)}</b>
+<svg class="ring" viewBox="0 0 140 140" role="img" aria-label="ድምር ${tot} ከ100"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="70" cy="70" r="52" fill="none" stroke="var(--pri)" stroke-width="14" stroke-dasharray="${L*tot/100} ${L}" transform="rotate(-90 70 70)"/><text x="70" y="75" text-anchor="middle" font-size="30" font-weight="700" fill="var(--fg)">${tot}</text><text x="70" y="94" text-anchor="middle" font-size="12" fill="var(--mut)">ከ 100</text></svg>
+${[['Assignment',m.assignment,20],['ፈተና',m.exam,70],['ደብተር',m.notebook,10]].map(([l,v,x])=>`<div><div class="row"><span class="grow">${l}</span><b>${+v} / ${x}</b></div><div class="bar"><i style="width:${v/x*100}%"></i></div></div>`).join('')}`)}
+V.result=async()=>{const[marks,seen]=await Promise.all([q(db.from('marks').select('*').order('updated_at',{ascending:false})),q(db.from('mark_seen').select('*'))]);
+ let h='<h2>የክፍል ውጤት ቦት</h2>';
+ if(me.role==='teacher')return h+card(`<div class="msg">የተማሪውን ስምና ኮድ አስገብተው ውጤት ይላኩ።</div>${input('mc','ክፍል')}${input('ms','ትምህርት')}${input('mn','የተማሪ ሙሉ ስም')}${input('mk','የተማሪ ኮድ')}${input('a1','Assignment /20','number','min="0" max="20"')}${input('a2','ፈተና /70','number','min="0" max="70"')}${input('a3','ደብተር /10','number','min="0" max="10"')}${btn('ውጤት ላክ','saveMark')}`)+'<h2>የላኳቸው ውጤቶች</h2>'+marks.map(report).join('');
+ if(me.role==='parent'){const kids=await q(db.from('children').select('*'));h+=card(`<b>ልጅ ማገናኘት</b>${input('kn','የልጁ ሙሉ ስም')}${input('kc','የልጁ ኮድ')}${btn('ጥያቄ ላክ','addChild')}${kids.map(k=>`<div class="mut">${esc(name(k.student_id))}፦ ${({pending:'ማጽደቅ በመጠበቅ ላይ',approved:'ጸድቋል',rejected:'ተከልክሏል'})[k.status]}</div>`).join('')}`)}
+ if(!marks.length)return h+card('እስካሁን ውጤት የለም።');
+ const isNew=m=>!seen.some(s=>s.mark_id===m.id&&new Date(s.seen_at)>=new Date(m.updated_at));
+ return h+card('<div class="msg">ሰላም! ለማየት ክፍልና ትምህርት ይምረጡ።</div>'+marks.map(m=>`<div class="row"><span class="grow">${me.role==='student'?'':esc(name(m.student_id))+' · '}${esc(m.class)} · ${esc(m.subject)} ${isNew(m)?'<span class="badge">አዲስ</span>':''}</span>${btn('አሳይ','seeMark',m.id,'alt')}</div>`).join(''))+marks.filter(m=>m.id==shownMark).map(report).join('')};
+
+const qBox=i=>card(`<b>ጥያቄ ${i+1}</b>${input('qb'+i,'ጥያቄ')}${[0,1,2,3].map(j=>input(`qo${i}_${j}`,`ምርጫ ${j+1}${j>1?' (ካስፈለገ)':''}`)).join('')}<select id="qk${i}" aria-label="ትክክለኛ መልስ">${[0,1,2,3].map(j=>`<option value="${j}">ትክክለኛ፦ ምርጫ ${j+1}</option>`).join('')}</select>`);
+V.exam=async()=>{if(me.role==='parent')return '<h2>ፈተና</h2>'+card('ፈተና የሚወስዱት ተማሪዎች ናቸው።');
+ const[ex,qs,subs,gs]=await Promise.all([q(db.from('exams').select('*').order('id',{ascending:false})),q(db.from('questions').select('*').order('pos')),q(db.from('submissions').select('*')),q(db.from('groups').select('*'))]);
+ const t=me.role==='teacher',mineG=gs.filter(g=>g.owner===me.id);qCount=1;
+ return '<h2>ፈተና</h2>'+(t?(mineG.length?card(`<select id="eg" aria-label="ቡድን">${mineG.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>${input('et','የፈተናው ርዕስ')}<div id="qs">${qBox(0)}</div>${btn('ጥያቄ ጨምር','moreQ','','alt')}${btn('ፈተናውን ላክ','sendExam')}`):card('ፈተና ለመላክ መጀመሪያ ቡድን ይፍጠሩ።')):'')+
+ ex.map(e=>{const list=qs.filter(x=>x.exam_id===e.id),s=subs.filter(x=>x.exam_id===e.id);
+  const head=`<b>${esc(e.title)}</b><div class="mut">${esc(gs.find(g=>g.id===e.group_id)?.name)}</div>`;
+  if(t)return card(head+(s.map(x=>`<div class="row"><span class="grow">${esc(name(x.student_id))}</span><b>${x.score}/${x.total}</b></div>`).join('')||'<div class="mut">እስካሁን የመለሰ የለም።</div>'));
+  const done=s.find(x=>x.student_id===me.id);if(done)return card(head+`<b style="color:var(--ok)">ውጤትዎ፦ ${done.score} / ${done.total}</b>`);
+  return card(head+list.map((x,i)=>`<fieldset style="border:0;padding:0;margin:0"><legend>${i+1}. ${esc(x.body)}</legend>${x.options.map((o,j)=>`<label class="sw">${esc(o)}<input type="radio" name="x${x.id}" value="${j}"></label>`).join('')}</fieldset>`).join('')+btn('መልስ ላክ','submitExam',e.id))}).join('')+(!ex.length?card('እስካሁን ፈተና የለም።'):'')};
+
+V.manage=async()=>{const[kids,codes]=await Promise.all([q(db.from('children').select('*').eq('status','pending')),q(db.from('student_codes').select('*'))]);
+ const all=Object.values(people).filter(p=>p.role!=='manager'),pend=all.filter(p=>p.status==='pending');
+ const row=p=>card(`<div class="row">${av(p.name)}<div class="grow"><b>${esc(p.name)}</b><div class="mut">${RN[p.role]} ${esc(codes.find(c=>c.student_id===p.id)?.code)}</div></div>${p.status!=='approved'?btn('አጽድቅ','approve',p.id):''}${p.status!=='rejected'?btn(p.status==='approved'?'አግድ':'ከልክል','reject',p.id,'alt'):''}</div>`);
+ return `<h2>አዲስ ጥያቄዎች</h2>${pend.map(row).join('')||card('የሚጠብቅ ጥያቄ የለም።')}<h2>የወላጅ እና የልጅ ግንኙነት</h2>${kids.map(k=>card(`<div>${esc(name(k.parent_id))} → ${esc(name(k.student_id))}</div><div class="row">${btn('አጽድቅ','kidYes',k.parent_id+'|'+k.student_id)}${btn('ከልክል','kidNo',k.parent_id+'|'+k.student_id,'alt')}</div>`)).join('')||card('የሚጠብቅ ጥያቄ የለም።')}<h2>ሁሉም ተጠቃሚዎች</h2>${all.filter(p=>p.status!=='pending').map(row).join('')}`};
+
+const TOGGLES={big:'ትልቅ ፊደል',bold:'ወፍራም ፊደል',spaced:'ሰፊ የመስመር ክፍተት',contrast:'ከፍተኛ ንፅፅር',compact:'ጠባብ አቀማመጥ',wide:'ሰፊ ገጽ',square:'ባለ ማዕዘን ንድፍ',nomotion:'እንቅስቃሴ ቀንስ',nostory:'ስቶሪ ደብቅ',nopic:'ፎቶዎችን ደብቅ',nolikes:'ላይክ ደብቅ',nocom:'አስተያየት ደብቅ',noava:'የመገለጫ ምልክት ደብቅ',nobadge:'ቀይ ምልክቶችን ደብቅ',noart:'ትልቅ ሥዕል ደብቅ'};
+const PREFS={confirmDel:'ከመሰረዝ በፊት ጠይቅ',enterSend:'Enter ሲነካ መልእክት ላክ',autorefresh:'የቡድን መልእክት በራሱ ይታደስ'};
+V.settings=async()=>{let code='';if(me.role==='student'){const c=await q(db.from('student_codes').select('*').eq('student_id',me.id));code=c[0]?.code||''}
+ const s=sett(),sw=([k,l])=>`<label class="sw">${l}<input type="checkbox" data-set="${k}" ${s[k]?'checked':''}></label>`;
+ return `<h2>መገለጫ እና መቼት</h2>${card(`<div class="row">${av(me.name)}<div class="grow"><b>${esc(me.name)}</b><div class="mut">${RN[me.role]} · ${esc(me.email)}</div></div></div>${code?`<div class="msg">የእርስዎ ኮድ፦ <b>${esc(code)}</b><div class="mut">ለመምህርዎና ለወላጅዎ ብቻ ይስጡ።</div></div>`:''}<textarea id="bio" maxlength="200" aria-label="ስለ እኔ" placeholder="ስለ እኔ">${esc(me.bio)}</textarea>${btn('አስቀምጥ','bio')}`)}
+${card(`<label class="sw">ጨለማ ገጽታ<input type="checkbox" data-set="dark" ${s.dark?'checked':''}></label>${Object.entries({...TOGGLES,...PREFS}).map(sw).join('')}<label class="sw">ዋና ቀለም<select data-set="accent" style="width:auto">${[['','ሰማያዊ'],['#0f7a5a','አረንጓዴ'],['#7048c6','ወይን ጠጅ'],['#b4501e','ብርቱካናማ']].map(([v,l])=>`<option value="${v}" ${(s.accent||'')===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="sw">መጀመሪያ የሚከፈት ገጽ<select data-set="start" style="width:auto">${['feed','groups','result','exam'].map(k=>`<option value="${k}" ${s.start===k?'selected':''}>${names[k]}</option>`).join('')}</select></label>`)}
+${card(input('np1','አዲስ የይለፍ ቃል','password')+btn('የይለፍ ቃል ቀይር','password')+btn('ውጣ','logout','','alt'))}`};
+
+async function render(){const n=++seq;try{applySettings();let h;
+ if(!me)h=V[page]();
+ else if(me.status!=='approved')h=`<h2>${me.status==='pending'?'ማጽደቅ በመጠበቅ ላይ':'መለያዎ አልተፈቀደም'}</h2>${card(`<p>${me.status==='pending'?'ማናጀሩ እስኪያጸድቅ ይጠብቁ።':'ማናጀሩን ያነጋግሩ።'}</p>${btn('እንደገና አረጋግጥ','reload')}${btn('ውጣ','logout','','alt')}`)}`;
+ else{people=Object.fromEntries((await q(db.from('profiles').select('id,name,role,status,bio'))).map(p=>[p.id,p]));
+  const tabs=me.role==='manager'?['manage','feed','settings']:['feed','groups','result','exam','settings'];
+  if(!tabs.includes(tab))tab=tabs.includes(sett().start)?sett().start:tabs[0];
+  const body=await V[tab]();
+  h=`<header><div class="grow"><b>Zedo Sumer</b><div style="font-size:12px">${esc(me.name)} · ${RN[me.role]}</div></div>${btn('አድስ','reload')}</header>${body}<nav>${tabs.map(k=>`<button ${tab===k?'aria-current="page"':''} data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${names[k]}</button>`).join('')}</nav>`}
+ if(n===seq)$('app').innerHTML=h}catch(e){console.error(e);if(n===seq){toast('ችግር ተፈጠረ፦ '+e.message);if(!$('app').querySelector('nav,.hero,.card'))$('app').innerHTML=card('መጫን አልተቻለም። ኢንተርኔትዎን ያረጋግጡ።'+btn('እንደገና ሞክር','reload'))}}}
+
+const need=(...ids)=>{const v=ids.map(val);if(v.some(x=>!x))throw new Error('ሁሉንም ክፍት ቦታ ይሙሉ');return v};
+const ok=()=>!sett().confirmDel||confirm('ይሰረዝ?');
+const remove=async(t,id)=>{if(ok())await q(db.from(t).delete().eq('id',id))};
+// እያንዳንዱ ተግባር false ከመለሰ ገጹ እንደገና አይሳልም (የተጻፈው እንዳይጠፋ)
+const A={
+ page:id=>{page=id},tab:id=>{tab=id;group=story=shownMark=null},story:id=>{story=id},open:id=>{group=id||null},reload:async()=>{await loadMe()},
+ signup:async()=>{const[n,e,p]=need('rn','em','pw');if(p.length<8)throw new Error('የይለፍ ቃሉ ቢያንስ 8 ይሁን');const d=await q(db.auth.signUp({email:e,password:p,options:{data:{name:n,role:$('rr').value}}}));if(!d.session){page='login';toast('ኢሜይልዎን ከፍተው ያረጋግጡ፣ ከዚያ ይግቡ')}else await loadMe()},
+ login:async()=>{const[e,p]=need('em','pw');await q(db.auth.signInWithPassword({email:e,password:p}));await loadMe()},
+ logout:async()=>{await db.auth.signOut();me=null;tab=group=null;page='welcome';delete document.documentElement.dataset.theme},
+ post:async id=>{const body=val('np'),f=$('ph').files[0];if(!body&&!f)throw new Error('ጽሑፍ ወይም ፎቶ ያስገቡ');let path=null;
+  if(f){if(f.size>3145728)throw new Error('ፎቶው ከ3MB በላይ ነው');path=`${me.id}/${crypto.randomUUID()}`;await q(db.storage.from('media').upload(path,f,{contentType:f.type}))}
+  await q(db.from('posts').insert({body,image_path:path,is_story:id==='1'}))},
+ delPost:id=>remove('posts',id),delCom:id=>remove('comments',id),delMsg:id=>remove('messages',id),
+ delGroup:async id=>{if(confirm('ቡድኑ ከመልእክቶቹና ፈተናዎቹ ጋር ይሰረዝ?')){await q(db.from('groups').delete().eq('id',id));group=null}},
+ like:id=>q(db.from('likes').insert({post_id:+id})),unlike:id=>q(db.from('likes').delete().eq('post_id',id).eq('user_id',me.id)),
+ comment:async id=>{const[b]=need('c'+id);await q(db.from('comments').insert({post_id:+id,body:b}))},
+ newGroup:async()=>{const[n]=need('gn');await q(db.from('groups').insert({name:n}))},
+ addMember:async()=>{const[u]=need('am');await q(db.from('group_members').insert({group_id:+group,user_id:u}))},
+ kick:id=>q(db.from('group_members').delete().eq('group_id',group).eq('user_id',id)),
+ send:async()=>{const[b]=need('gm');await q(db.from('messages').insert({group_id:+group,body:b}))},
+ saveMark:async()=>{const[cls,sub,n,c,a,e,nb]=need('mc','ms','mn','mk','a1','a2','a3');const r=await q(db.rpc('save_mark',{n,c,cls,sub,a:+a,e:+e,nb:+nb}));if(r!=='ok'){toast(r==='notfound'?'ተማሪው አልተገኘም። ስምና ኮድ ያረጋግጡ።':'ይህን ውጤት ሌላ መምህር አስገብቶታል።');return false}toast('ውጤቱ ተልኳል')},
+ seeMark:async id=>{shownMark=id;if(me.role!=='manager')await q(db.rpc('see_mark',{m:+id}))},
+ addChild:async()=>{const[n,c]=need('kn','kc');if(!await q(db.rpc('request_child',{n,c}))){toast('ተማሪው አልተገኘም');return false}toast('ጥያቄው ተልኳል')},
+ moreQ:()=>{if(qCount<50)$('qs').insertAdjacentHTML('beforeend',qBox(qCount++));return false},
+ sendExam:async()=>{const[g,t]=need('eg','et');const qs=[];for(let i=0;i<qCount;i++){const body=val('qb'+i),raw=[0,1,2,3].map(j=>val(`qo${i}_${j}`)),k=+$('qk'+i).value,options=raw.filter(Boolean);
+   if(!body||options.length<2||!raw[k])throw new Error(`ጥያቄ ${i+1}ን ያሟሉ፤ ትክክለኛው ምርጫ ባዶ መሆን የለበትም`);qs.push({body,options,correct:raw.slice(0,k).filter(Boolean).length})}
+  await q(db.rpc('create_exam',{g:+g,t,qs}));toast('ፈተናው ተልኳል')},
+ submitExam:async id=>{const list=await q(db.from('questions').select('*').eq('exam_id',id).order('pos'));const ans=list.map(x=>{const c=document.querySelector(`input[name="x${x.id}"]:checked`);if(!c)throw new Error('ሁሉንም ጥያቄ ይመልሱ');return +c.value});if(!confirm('መልሱ ይላክ? አንዴ ብቻ ነው።'))return false;toast('ውጤት፦ '+await q(db.rpc('submit_exam',{e:+id,ans})))},
+ approve:id=>q(db.rpc('set_status',{u:id,s:'approved'})),reject:id=>q(db.rpc('set_status',{u:id,s:'rejected'})),
+ kidYes:id=>kid(id,'approved'),kidNo:id=>kid(id,'rejected'),
+ bio:async()=>{const bio=$('bio').value;await q(db.from('profiles').update({bio}).eq('id',me.id));me.bio=bio;toast('ተቀምጧል')},
+ password:async()=>{const[p]=need('np1');if(p.length<8)throw new Error('ቢያንስ 8 ፊደል ይሁን');await q(db.auth.updateUser({password:p}));toast('የይለፍ ቃል ተቀይሯል')}
+};
+const kid=(id,s)=>{const[p,c]=id.split('|');return q(db.rpc('set_child',{p,c,s}))};
+
+let busy=false;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;busy=true;b.disabled=true;
+ try{if(await A[b.dataset.a](b.dataset.id)!==false)await render()}catch(x){toast(x.message)}finally{busy=false;b.disabled=false}});
+document.addEventListener('change',async e=>{const k=e.target.dataset?.set;if(!k)return;const settings={...sett(),[k]:e.target.type==='checkbox'?e.target.checked:e.target.value};
+ try{await q(db.from('profiles').update({settings}).eq('id',me.id));me.settings=settings;applySettings()}catch(x){toast(x.message)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='gm'&&sett().enterSend){e.preventDefault();document.querySelector('[data-a=send]').click()}});
+// የቡድን መልእክት ብቻ ይታደሳል፤ እየጻፉ ያሉት አይጠፋም
+setInterval(async()=>{if(!(me&&tab==='groups'&&group&&sett().autorefresh)||busy||document.hidden||$('gm')?.value||document.activeElement?.id==='am'||document.querySelector('details[open]'))return;if(document.activeElement?.id!=='gm')await render()},8000);
+
+(async()=>{if(!window.supabase||!C.url||C.url.includes('YOUR')){$('app').innerHTML=card('<b>ዌብሳይቱ ገና አልተገናኘም።</b><p>መመሪያውን (GUIDE) ተከትለው config.js ፋይልን ይሙሉ፤ ኢንተርኔትም መኖሩን ያረጋግጡ።</p>');return}
+ db=window.supabase.createClient(C.url,C.key);try{await loadMe()}catch(e){toast(e.message)}render()})();
+
+</script></body></html>
