@@ -73,6 +73,16 @@ nav button{min-width:0;font-size:11px}nav{padding-left:2px;padding-right:2px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.grid>*{aspect-ratio:1;width:100%;object-fit:cover;background:var(--card);overflow:hidden;font-size:12px;padding:4px}.grid>div{padding:6px}
 .bot{align-self:flex-start;max-width:92%}.bot fieldset{border:0;padding:0;margin:0}
 .shared{border-left:3px solid var(--sky);padding-left:8px;margin:4px 0}.shared img,.shared video{max-width:200px;border-radius:10px;display:block}
+.dot{position:absolute;width:11px;height:11px;border-radius:50%;background:#2ecc71;border:2px solid var(--card);right:-1px;bottom:-1px}.av{position:relative}
+.rx{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.rx button{background:var(--bg);border:1px solid var(--line);color:inherit;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:400}.rx button.on{border-color:var(--pri)}
+.picker{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 8px;position:absolute;margin-top:-34px;z-index:2;box-shadow:0 2px 10px #0003}.picker button{background:none;padding:0;font-size:17px}
+.quote{border-left:3px solid var(--pri);padding:2px 8px;margin-bottom:4px;font-size:12px;opacity:.85}
+.pin{background:var(--bg);border:1px dashed var(--sun);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:6px}
+.typing{font-size:12px;color:var(--mut);padding:0 2px;min-height:16px}
+.mini{opacity:.75;padding:0 6px 0 0;font-size:11px;background:none;color:inherit;font-weight:400}
+.recbar{display:flex;align-items:center;gap:8px;color:#d92d3a;font-weight:700;padding:6px 16px}
+.follow{padding:6px 14px;font-size:13px}
+
 </style><style>body{margin:0}</style></head><body><div id="app">በመጫን ላይ…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -85,13 +95,13 @@ const school=`<svg viewBox="0 0 320 170" role="img" aria-label="ትምህርት 
 <path d="M160 30V8" stroke="#fff" stroke-width="3"/><path d="M161 9h26l-7 7 7 7h-26z" fill="#4fc3f7"/>
 <path d="M144 150v-35q16-18 32 0v35z" fill="#1457c8"/>
 <g fill="#4fc3f7"><path d="M88 90h20v20H88zM116 90h20v20h-20zM184 90h20v20h-20zM212 90h20v20h-20zM88 120h20v18H88zM116 120h20v18h-20zM184 120h20v18h-20zM212 120h20v18h-20z"/></g></svg>`;
-const icons={reels:'<path d="M4 4h16v16H4zM4 9h16M10 12.500l5 2.700-5 2.700z"/>',feed:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',groups:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-9 14-9 14 0M17 5a3 3 0 010 6M19 14q3 2 3 7"/>',result:'<path d="M4 20V11M12 20V4M20 20v-7"/>',exam:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>',manage:'<path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',settings:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-10 16-10 16 0"/>'};
-const names={reels:'ሪል',feed:'ዋና',groups:'ቻት',result:'ውጤት',exam:'ፈተና',manage:'ማናጀር',settings:'መቼት'};
+const icons={reels:'<path d="M4 4h16v16H4zM4 9h16M10 12.500l5 2.700-5 2.700z"/>',feed:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',groups:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-9 14-9 14 0M17 5a3 3 0 010 6M19 14q3 2 3 7"/>',result:'<path d="M4 20V11M12 20V4M20 20v-7"/>',exam:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>',manage:'<path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',settings:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-10 16-10 16 0"/>',explore:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>'};
+const names={reels:'ሪል',feed:'ዋና',groups:'ቻት',result:'ውጤት',exam:'ፈተና',manage:'ማናጀር',settings:'መቼት',explore:'ፈልግ'};
 const $=i=>document.getElementById(i),val=i=>$(i).value.trim();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rich=s=>esc(s).replace(/@[^\s!?.,።፣&]+/g,'<span class="men">$&</span>');
 const av=(n,u)=>`<span class="av">${u?`<img src="${esc(u)}" alt="">`:esc([...(n||'?')][0])}</span>`;
-const avU=id=>av(people[id]?.name,people[id]?.avatar);
+const avU=id=>av(people[id]?.name,people[id]?.avatar)+(onlineSet.has(id)&&id!==me.id?'<i class="dot" aria-hidden="true"></i>':'');
 const who=id=>`<button class="who grow" data-a="profile" data-id="${esc(id)}">${avU(id)}<b class="grow">${esc(name(id))}</b></button>`;
 const canDm=o=>{const b=people[o];if(!b||o===me.id||b.status!=='approved')return false;return [me.role,b.role].some(r=>r==='teacher'||r==='manager')||me.role===b.role||links.has(o)};
 let links=new Set();
@@ -101,6 +111,8 @@ const card=h=>`<div class="card">${h}</div>`;
 const RN={student:'ተማሪ',parent:'ወላጅ',teacher:'መምህር',manager:'ማናጀር'};
 const C=window.ZEDO||{};
 let db,me=null,tab=null,page='welcome',group=null,story=null,seq=0,people={},shownMark=null,qCount=1,profile=null,dm=null,chatTab='groups',share=null,examOpen=null,openCom=null;
+let onlineCh=null,onlineSet=new Set(),typingCh=null,typingName=null,typingUser=null,typingTimer=null,lastTypingSent=0;
+let replyTo=null,editingId=null,picker=null,myFollows=new Set(),recState=null,recChunks=[],recObj=null;
 const urlCache=new Map();
 async function sign(path){if(!path)return null;const c=urlCache.get(path);if(c&&c.t>Date.now())return c.u;const{data}=await db.storage.from('media').createSignedUrl(path,3600);if(!data)return null;urlCache.set(path,{u:data.signedUrl,t:Date.now()+3000000});return data.signedUrl}
 
@@ -114,6 +126,20 @@ function applySettings(){const s=sett(),r=document.documentElement;if('dark'in s
 
 async function loadMe(){const{data}=await db.auth.getSession();if(!data.session){me=null;return}
  me=await q(db.from('profiles').select('*').eq('id',data.session.user.id).single());me.email=data.session.user.email}
+
+// --- online presence: a single room every signed-in user joins ---
+function ensurePresence(){if(onlineCh||!me||me.status!=='approved')return;
+ onlineCh=db.channel('online-room',{config:{presence:{key:me.id}}});
+ onlineCh.on('presence',{event:'sync'},()=>{onlineSet=new Set(Object.keys(onlineCh.presenceState()));render()});
+ onlineCh.subscribe(st=>{if(st==='SUBSCRIBED')onlineCh.track({at:Date.now()})})}
+function teardownPresence(){if(onlineCh){db.removeChannel(onlineCh);onlineCh=null}onlineSet=new Set()}
+// --- typing indicator: a small broadcast channel per open thread ---
+function joinTyping(key){if(typingCh&&typingCh._key===key)return;leaveTyping();
+ typingCh=db.channel('typing:'+key);typingCh._key=key;
+ typingCh.on('broadcast',{event:'t'},({payload})=>{if(payload.id===me.id)return;typingUser=key;clearTimeout(typingTimer);typingTimer=setTimeout(()=>{typingUser=null;render()},3000);render()});
+ typingCh.subscribe()}
+function leaveTyping(){if(typingCh){db.removeChannel(typingCh);typingCh=null}typingUser=null;clearTimeout(typingTimer)}
+function sendTyping(){if(!typingCh)return;const n=Date.now();if(n-lastTypingSent<1800)return;lastTypingSent=n;typingCh.send({type:'broadcast',event:'t',payload:{id:me.id}})}
 
 const V={};
 V.welcome=()=>`<div class="hero">${school}<h1>Zedo Sumer</h1><div>ተማሪ፣ ወላጅ እና መምህር በአንድ ቦታ</div>${btn('ይመዝገቡ','page','register')}${btn('ግባ','page','login','alt')}${btn('ስለ እኛ','page','about','alt')}</div>`;
@@ -137,9 +163,18 @@ V.reels=async()=>{const[rs,likes,coms,gs]=await Promise.all([q(db.from('posts').
  return `<h2>ሪል</h2><details class="new"><summary>+ አዲስ ሪል</summary>${card(`<label class="mut">ቪዲዮ (MP4 ወይም WebM፣ እስከ 20MB)${input('rv','ቪዲዮ','file','accept="video/mp4,video/webm"')}</label>${input('rt','መግለጫ','text','maxlength="500"')}${btn('ሪል ለጥፍ','postReel')}`)}</details>${list.join('')||card('እስካሁን ሪል የለም።')}`};
 
 V.profile=async()=>{const p=people[profile];if(!p)return card('ተጠቃሚው አልተገኘም።'+btn('ተመለስ','profile','','alt'));
- const posts=await q(db.from('posts').select('*').eq('author',p.id).eq('is_story',false).order('id',{ascending:false}).limit(30));
+ const[posts,fls]=await Promise.all([q(db.from('posts').select('*').eq('author',p.id).eq('is_story',false).order('id',{ascending:false}).limit(30)),q(db.from('follows').select('*'))]);
+ myFollows=new Set(fls.filter(f=>f.follower_id===me.id).map(f=>f.followee_id));
+ const followers=fls.filter(f=>f.followee_id===p.id).length,following=fls.filter(f=>f.follower_id===p.id).length,mine=myFollows.has(p.id);
  const cells=await Promise.all(posts.map(async x=>x.image_path?await media(x):`<div>${esc(x.body.slice(0,80))}</div>`));
- return `<div class="top">${btn('←','profile','','alt')}<b>መገለጫ</b></div>${card(`<div class="prof">${avU(p.id)}<div class="grow"><h3>${esc(p.name)}</h3><div class="mut">${RN[p.role]} · ${posts.length} ፖስቶች</div></div></div>${p.bio?`<div class="txt">${esc(p.bio)}</div>`:''}${canDm(p.id)?btn('መልእክት ላክ','dm',p.id):''}`)}<div class="grid">${cells.join('')}</div>`};
+ return `<div class="top">${btn('←','profile','','alt')}<b>መገለጫ</b></div>${card(`<div class="prof">${avU(p.id)}<div class="grow"><h3>${esc(p.name)}</h3><div class="mut">${RN[p.role]} · ${posts.length} ፖስቶች</div></div></div>
+<div class="row mut"><b>${followers}</b>&nbsp;ተከታዮች&nbsp;&nbsp;<b>${following}</b>&nbsp;የሚከተላቸው</div>
+${p.bio?`<div class="txt">${esc(p.bio)}</div>`:''}<div class="row">${p.id!==me.id?btn(mine?'አቁም':'ተከተል','follow',p.id,mine?'alt follow':'follow'):''}${canDm(p.id)?btn('መልእክት ላክ','dm',p.id):''}</div>`)}<div class="grid">${cells.join('')}</div>`};
+V.explore=async()=>{const[fls]=await Promise.all([q(db.from('follows').select('*'))]);myFollows=new Set(fls.filter(f=>f.follower_id===me.id).map(f=>f.followee_id));
+ const all=Object.values(people).filter(p=>p.status==='approved'&&p.id!==me.id);
+ const followerCount=id=>fls.filter(f=>f.followee_id===id).length;
+ const row=p=>`<div class="chat"><button class="who grow" data-a="profile" data-id="${p.id}">${avU(p.id)}<span class="grow"><b class="one">${esc(p.name)}</b><span class="mut one">${RN[p.role]} · ${followerCount(p.id)} ተከታይ</span></span></button>${btn(myFollows.has(p.id)?'አቁም':'ተከተል','follow',p.id,myFollows.has(p.id)?'alt follow':'follow')}</div>`;
+ return `<h2>ፈልግ እና ተከተል</h2>${input('exq','ስም ይፈልጉ')}<div id="exlist">${all.map(row).join('')||card('ሌላ ተጠቃሚ የለም።')}</div>`};
 const name=id=>people[id]?.name||'ተጠቃሚ';
 async function media(p){const u=await sign(p?.image_path);if(!u)return '';return p.media_type==='video'?`<video src="${esc(u)}" controls playsinline preload="metadata"></video>`:`<img class="pp" src="${esc(u)}" alt="የተለጠፈ ፎቶ">`}
 async function sharedMap(rows){const ids=[...new Set(rows.map(r=>r.shared_post).filter(Boolean))],out={};if(!ids.length)return out;for(const p of await q(db.from('posts').select('*').in('id',ids)))out[p.id]=`<div class="shared"><b>${esc(name(p.author))}</b><div>${esc(p.body)}</div>${await media(p)}</div>`;return out}
@@ -151,25 +186,60 @@ let myGroups=[];
 const shareBox=id=>card(`<b>ለማን ይላክ?</b><select id="sh" aria-label="ተቀባይ">${myGroups.map(g=>`<option value="g:${g.id}">ቡድን፦ ${esc(g.name)}</option>`).join('')}${Object.keys(people).filter(canDm).map(i=>`<option value="u:${i}">${esc(name(i))} (${RN[people[i].role]})</option>`).join('')}</select><div class="row">${btn('ላክ','doShare',id)}${btn('ተው','share','','alt')}</div>`);
 const heart='<svg viewBox="0 0 24 24"><path d="M12 21S3 15.500 3 9a4.800 4.800 0 019-2.500A4.800 4.800 0 0121 9c0 6.500-9 12-9 12z"/></svg>',bubble='<svg viewBox="0 0 24 24"><path d="M21 11.500a8.500 8.500 0 01-12.500 7.500L3 21l2-5.200A8.500 8.500 0 1121 11.500z"/></svg>';
 
+// --- chat media (voice/photo/video attached directly to a message or dm) ---
+async function chatMedia(m){if(!m.media_path)return '';const u=await sign(m.media_path);if(!u)return '';
+ if(m.media_type==='audio')return `<audio src="${esc(u)}" controls preload="metadata"></audio>`;
+ if(m.media_type==='video')return `<video src="${esc(u)}" controls playsinline preload="metadata"></video>`;
+ return `<img class="pp" src="${esc(u)}" alt="ፎቶ">`}
+// --- reactions on chat messages (kind: 'g' for group messages, 'd' for dms) ---
+const EMOJIS=['👍','❤️','😂','😮','😢','🙏'];
+function reactBar(kind,id,rx){const mine=rx.find(r=>r.user_id===me.id);
+ const counts={};for(const r of rx)counts[r.emoji]=(counts[r.emoji]||0)+1;
+ const chips=Object.entries(counts).map(([e,n])=>`<button class="${mine?.emoji===e?'on':''}" data-a="react" data-id="${kind}:${id}:${e}">${e} ${n}</button>`).join('');
+ return `<div class="rx">${chips}<button data-a="pick" data-id="${kind}:${id}">${mine?'✎':'😊+'}</button></div>${picker===`${kind}:${id}`?`<div class="picker">${EMOJIS.map(e=>`<button data-a="react" data-id="${kind}:${id}:${e}">${e}</button>`).join('')}</div>`:''}`}
+const quoteText=b=>esc((b||'').slice(0,80))+((b||'').length>80?'…':'');
+function quoteHtml(m,list){if(!m.reply_to)return '';const o=list.find(x=>x.id===m.reply_to);return o?`<div class="quote"><b>${esc(name(o.author??o.sender))}</b>: ${quoteText(o.body)}</div>`:''}
+function replyBar(){if(!replyTo)return '';const t=replyTo.body||'';return `<div class="quote row"><span class="grow"><b>ምላሽ ለ</b>: ${quoteText(t)}</span>${btn('✕','cancelReply','','alt')}</div>`}
+
 const time=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
 const seg=()=>`<div class="seg">${btn('ቡድኖች','chatTab','groups',chatTab==='groups'?'':'alt')}${btn('የግል ቻት','chatTab','private',chatTab==='private'?'':'alt')}</div>`;
 async function privateView(){const all=await q(db.from('dms').select('*').order('id',{ascending:false}).limit(300)),ms=all.filter(m=>m.sender===me.id||m.recipient===me.id);
- if(dm){const th=ms.filter(m=>m.sender===dm||m.recipient===dm).reverse(),s=await sharedMap(th);
-  return `<div class="top">${btn('←','dm','','alt')}${who(dm)}</div><div class="wall" id="msgs">${th.map(m=>{const mine=m.sender===me.id;return `<div class="bub ${mine?'me':''}">${sharedHtml(m,s)}${rich(m.body)}<small>${time(m.created_at)}${mine?btn('ሰርዝ','delDm',m.id):m.reported?' ሪፖርት ተደርጓል':btn('ሪፖርት','report',m.id)}</small></div>`}).join('')||'<div class="mut">ውይይቱን ይጀምሩ።</div>'}</div>
-${canDm(dm)?`<div class="send"><textarea id="gm" rows="1" maxlength="3000" aria-label="መልእክት" placeholder="መልእክት ይጻፉ"></textarea>${btn('ላክ','sendDm')}</div>`:card('ለዚህ ሰው መልእክት መላክ አይፈቀድም።')}`}
- const other=m=>m.sender===me.id?m.recipient:m.sender,ids=[...new Set(ms.map(other))],rest=Object.keys(people).filter(i=>canDm(i)&&!ids.includes(i));
+ if(dm){joinTyping('d:'+[me.id,dm].sort().join('-'));const th=ms.filter(m=>m.sender===dm||m.recipient===dm).reverse(),s=await sharedMap(th);
+  const ids=th.map(m=>m.id);
+  const[rx,reads]=await Promise.all([ids.length?q(db.from('dm_reactions').select('*').in('message_id',ids)):[],q(db.from('dm_read_state').select('*').eq('user_id',dm).eq('other_id',me.id))]);
+  const theirRead=reads[0]?.last_read_id||0;
+  const lastMine=[...th].reverse().find(m=>m.sender===me.id);
+  if(th.length)q(db.rpc('mark_dm_read',{other:dm,upto:th[th.length-1].id})).catch(()=>{});
+  const body=(await Promise.all(th.map(async m=>{const mine=m.sender===me.id,editing=editingId===`d:${m.id}`;
+   return `<div class="bub ${mine?'me':''}">${quoteHtml(m,th)}${sharedHtml(m,s)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','d:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?rich(m.body):''}${m.edited_at?' <span class="mut">(ተስተካክሏል)</span>':''}`}
+    <small>${time(m.created_at)}${mine&&!editing&&m.media_type!=='audio'?btn('አርም','editStart','d:'+m.id):''}${btn('መልስ','replyStart',encodeURIComponent(JSON.stringify({k:'d',id:m.id,body:m.body})),'mini')}${mine?btn('ሰርዝ','delDm',m.id,'mini'):m.reported?' ሪፖርት ተደርጓል':btn('ሪፖርት','report',m.id,'mini')}${mine&&m.id===lastMine?.id?(theirRead>=m.id?' ✓✓ ታይቷል':' ✓ ተልኳል'):''}</small>
+    ${reactBar('d',m.id,rx.filter(r=>r.message_id===m.id))}</div>`}))).join('');
+  const tkey='d:'+[me.id,dm].sort().join('-');
+  return `<div class="top">${btn('←','dm','','alt')}${who(dm)}</div><div class="typing">${typingUser===tkey?esc(name(dm))+' እየጻፈ ነው…':''}</div><div class="wall" id="msgs">${body||'<div class="mut">ውይይቱን ይጀምሩ።</div>'}</div>
+${canDm(dm)?`<div class="send">${replyBar()}<textarea id="gm" rows="1" maxlength="3000" aria-label="መልእክት" placeholder="መልእክት ይጻፉ"></textarea>${btn(recState==='d'?'■':'🎤','rec','d','alt'+(recState==='d'?' rec':''))}${btn('ላክ','sendDm')}</div>`:card('ለዚህ ሰው መልእክት መላክ አይፈቀድም።')}`}
+ leaveTyping();const other=m=>m.sender===me.id?m.recipient:m.sender,ids=[...new Set(ms.map(other))],rest=Object.keys(people).filter(i=>canDm(i)&&!ids.includes(i));
  const row=(i,t)=>`<button class="chat" data-a="dm" data-id="${i}">${avU(i)}<span class="grow"><b class="one">${esc(name(i))}</b><span class="mut one">${esc(t)}</span></span></button>`;
  return `<h2>ቻት</h2>${seg()}${ids.map(i=>row(i,ms.find(m=>other(m)===i).body)).join('')}<h2>አዲስ ውይይት</h2>${rest.map(i=>row(i,RN[people[i].role])).join('')||'<div class="mut">ሌላ ሰው የለም።</div>'}`}
 V.groups=async()=>{if(dm||chatTab==='private')return privateView();const gs=await q(db.from('groups').select('*').order('id'));const g=gs.find(x=>x.id==group);
- if(!g){const last=await q(db.from('messages').select('*').order('id',{ascending:false}).limit(300));return `<h2>ቻት</h2>${seg()}${me.role==='teacher'?card(input('gn','የአዲስ ቡድን ስም (ለምሳሌ፦ 8ኛ ሀ ሂሳብ)','text','maxlength="60"')+btn('ቡድን ፍጠር','newGroup')):''}${gs.map(x=>{const m=last.find(y=>y.group_id===x.id);return `<button class="chat" data-a="open" data-id="${x.id}">${av(x.name)}<span class="grow"><b class="one">${esc(x.name)}</b><span class="mut one">${m?esc(name(m.author)+'፦ '+m.body):'መልእክት የለም'}</span></span></button>`}).join('')||card(me.role==='parent'?'ቡድኖች ለተማሪዎችና ለመምህራን ናቸው።':'እስካሁን በቡድን ውስጥ የሉም።')}`}
+ if(!g){leaveTyping();const last=await q(db.from('messages').select('*').order('id',{ascending:false}).limit(300));return `<h2>ቻት</h2>${seg()}${me.role==='teacher'?card(input('gn','የአዲስ ቡድን ስም (ለምሳሌ፦ 8ኛ ሀ ሂሳብ)','text','maxlength="60"')+btn('ቡድን ፍጠር','newGroup')):''}${gs.map(x=>{const m=last.find(y=>y.group_id===x.id);return `<button class="chat" data-a="open" data-id="${x.id}">${av(x.name)}<span class="grow"><b class="one">${esc(x.name)}</b><span class="mut one">${m?esc(name(m.author)+'፦ '+m.body):'መልእክት የለም'}</span></span></button>`}).join('')||card(me.role==='parent'?'ቡድኖች ለተማሪዎችና ለመምህራን ናቸው።':'እስካሁን በቡድን ውስጥ የሉም።')}`}
+ joinTyping('g:'+g.id);
  const[ms,mem]=await Promise.all([q(db.from('messages').select('*').eq('group_id',g.id).order('id',{ascending:false}).limit(100)),q(db.from('group_members').select('*').eq('group_id',g.id))]);
  const sm=await sharedMap(ms),mod=g.owner===me.id||me.role==='manager';
  const own=g.owner===me.id,ids=mem.map(m=>m.user_id);
  const others=Object.values(people).filter(p=>p.status==='approved'&&(p.role==='student'||p.role==='teacher')&&!ids.includes(p.id));
+ const list=ms.slice().reverse(),msgIds=list.map(m=>m.id);
+ const rx=msgIds.length?await q(db.from('group_msg_reactions').select('*').in('message_id',msgIds)):[];
+ const pinned=list.filter(m=>m.pinned);
+ const body=(await Promise.all(list.map(async m=>{const mine=m.author===me.id,editing=editingId===`g:${m.id}`;
+  return `<div class="bub ${mine?'me':''}">${mine?'':`<b>${esc(name(m.author))}</b>`}${quoteHtml(m,list)}${sharedHtml(m,sm)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','g:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?rich(m.body):''}${m.edited_at?' <span class="mut">(ተስተካክሏል)</span>':''}`}
+   <small>${time(m.created_at)}${mine&&!editing&&m.media_type!=='audio'?btn('አርም','editStart','g:'+m.id):''}${btn('መልስ','replyStart',encodeURIComponent(JSON.stringify({k:'g',id:m.id,body:m.body})),'mini')}${mod?btn(m.pinned?'ከፒን አውጣ':'ሰክት','pin',m.id+':'+m.pinned,'mini'):''}${mine||mod?btn('ሰርዝ','delMsg',m.id,'mini'):''}</small>
+   ${reactBar('g',m.id,rx.filter(r=>r.message_id===m.id))}</div>`}))).join('');
  return `<div class="top">${btn('←','open','','alt')}${av(g.name)}<div class="grow"><b>${esc(g.name)}</b><div class="mut">${ids.length} አባላት</div></div></div>
 <details class="card"><summary>አባላት (${ids.length})</summary>${ids.map(i=>`<div class="row"><span class="grow">${esc(name(i))}</span>${own&&i!==me.id?btn('አስወጣ','kick',i,'alt'):''}</div>`).join('')}${me.role==='manager'&&!own?btn('ቡድኑን ሰርዝ','delGroup',g.id,'alt'):''}${own?`<select id="am" aria-label="አባል">${others.map(p=>`<option value="${p.id}">${esc(p.name)} (${RN[p.role]})</option>`).join('')}</select>${btn('አባል ጨምር','addMember')}${btn('ቡድኑን ሰርዝ','delGroup',g.id,'alt')}`:''}</details>
-<div class="wall" id="msgs">${ms.reverse().map(m=>{const mine=m.author===me.id;return `<div class="bub ${mine?'me':''}">${mine?'':`<b>${esc(name(m.author))}</b>`}${sharedHtml(m,sm)}${rich(m.body)}<small>${time(m.created_at)}${mine||mod?btn('ሰርዝ','delMsg',m.id):''}</small></div>`}).join('')||'<div class="mut">መልእክት የለም።</div>'}</div>
-<div class="send"><textarea id="gm" rows="1" maxlength="3000" aria-label="መልእክት" placeholder="${own?'የትምህርት ማስታወሻ ያጋሩ':'መልእክት ይጻፉ'}"></textarea>${btn('ላክ','send')}</div>`};
+${pinned.length?`<div class="pin">📌 ${esc(name(pinned[pinned.length-1].author))}: ${quoteText(pinned[pinned.length-1].body)}</div>`:''}
+<div class="typing">${typingUser===('g:'+g.id)?'አንድ ሰው እየጻፈ ነው…':''}</div>
+<div class="wall" id="msgs">${body||'<div class="mut">መልእክት የለም።</div>'}</div>
+<div class="send">${replyBar()}<textarea id="gm" rows="1" maxlength="3000" aria-label="መልእክት" placeholder="${own?'የትምህርት ማስታወሻ ያጋሩ':'መልእክት ይጻፉ'}"></textarea>${btn(recState==='g'?'■':'🎤','rec','g','alt'+(recState==='g'?' rec':''))}${btn('ላክ','send')}</div>`};
 
 function report(m){const tot=+m.assignment+ +m.exam+ +m.notebook,L=2*Math.PI*52;return card(`<b>${esc(name(m.student_id))} · ${esc(m.subject)} · ${esc(m.class)}</b>
 <svg class="ring" viewBox="0 0 140 140" role="img" aria-label="ድምር ${tot} ከ100"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="70" cy="70" r="52" fill="none" stroke="var(--pri)" stroke-width="14" stroke-dasharray="${L*tot/100} ${L}" transform="rotate(-90 70 70)"/><text x="70" y="75" text-anchor="middle" font-size="30" font-weight="700" fill="var(--fg)">${tot}</text><text x="70" y="94" text-anchor="middle" font-size="12" fill="var(--mut)">ከ 100</text></svg>
@@ -216,11 +286,11 @@ ${card(input('np1','አዲስ የይለፍ ቃል','password')+btn('የይለፍ
 async function render(){const n=++seq;try{applySettings();let h;
  if(!me)h=V[page]();
  else if(me.status!=='approved')h=`<h2>${me.status==='pending'?'ማጽደቅ በመጠበቅ ላይ':'መለያዎ አልተፈቀደም'}</h2>${card(`<p>${me.status==='pending'?'ማናጀሩ እስኪያጸድቅ ይጠብቁ።':'ማናጀሩን ያነጋግሩ።'}</p>${btn('እንደገና አረጋግጥ','reload')}${btn('ውጣ','logout','','alt')}`)}`;
- else{people=Object.fromEntries((await q(db.from('profiles').select('id,name,role,status,bio,avatar_path'))).map(p=>[p.id,p]));
+ else{ensurePresence();people=Object.fromEntries((await q(db.from('profiles').select('id,name,role,status,bio,avatar_path'))).map(p=>[p.id,p]));
   await Promise.all(Object.values(people).map(async p=>{p.avatar=await sign(p.avatar_path)}));
   // ወላጅና የተፈቀደ ልጁ ብቻ እርስ በርስ መጻፍ ይችላሉ (ዳታቤዙም ይህን ያስገድዳል)
   const kl=me.role==='parent'||me.role==='student'?await q(db.rpc('my_links')):[];links=new Set(Array.isArray(kl)?kl:[]);
-  const tabs=[...(me.role==='manager'?['manage']:[]),'feed','reels','groups','result','exam','settings'];
+  const tabs=[...(me.role==='manager'?['manage']:[]),'feed','explore','reels','groups','result','exam','settings'];
   if(!tabs.includes(tab))tab=tabs.includes(sett().start)?sett().start:tabs[0];
   const body=await V[profile?'profile':tab]();
   h=`<header><div class="grow"><b>Zedo Sumer</b><div style="font-size:12px">${esc(me.name)} · ${RN[me.role]}</div></div>${btn('አድስ','reload')}</header>${body}<nav>${tabs.map(k=>`<button ${tab===k?'aria-current="page"':''} data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${names[k]}</button>`).join('')}</nav>`}
@@ -237,7 +307,7 @@ const A={
 story:id=>{story=id},open:id=>{group=id||null},reload:async()=>{await loadMe()},
  signup:async()=>{const[n,e,p]=need('rn','em','pw');if(p.length<8)throw new Error('የይለፍ ቃሉ ቢያንስ 8 ይሁን');const d=await q(db.auth.signUp({email:e,password:p,options:{data:{name:n,role:$('rr').value}}}));if(!d.session){page='login';toast('ኢሜይልዎን ከፍተው ያረጋግጡ፣ ከዚያ ይግቡ')}else await loadMe()},
  login:async()=>{const[e,p]=need('em','pw');await q(db.auth.signInWithPassword({email:e,password:p}));await loadMe()},
- logout:async()=>{await db.auth.signOut();me=null;tab=group=profile=dm=story=share=examOpen=null;chatTab='groups';urlCache.clear();page='welcome';delete document.documentElement.dataset.theme},
+ logout:async()=>{teardownPresence();leaveTyping();await db.auth.signOut();me=null;tab=group=profile=dm=story=share=examOpen=null;chatTab='groups';urlCache.clear();page='welcome';delete document.documentElement.dataset.theme},
  post:async id=>{const body=val('np'),f=$('ph').files[0];if(!body&&!f)throw new Error('ጽሑፍ፣ ፎቶ ወይም ቪዲዮ ያስገቡ');const m=f?await upload(f):{};
   await q(db.from('posts').insert({body,is_story:id==='1',...m}))},
  postReel:async()=>{const f=$('rv').files[0];if(!f||!f.type.startsWith('video/'))throw new Error('ቪዲዮ ይምረጡ');toast('ቪዲዮው እየተጫነ ነው…');await q(db.from('posts').insert({body:val('rt'),is_reel:true,...await upload(f)}))},
@@ -245,7 +315,7 @@ story:id=>{story=id},open:id=>{group=id||null},reload:async()=>{await loadMe()},
  repost:async id=>{await q(db.from('posts').insert({body:'',is_story:true,repost_of:+id}));story=null;toast('ወደ ስቶሪዎ ተጨምሯል')},
  doShare:async id=>{const[v]=need('sh'),i=v.indexOf(':'),k=v.slice(0,i),to=v.slice(i+1),body='📎 አጋራሁ';
   await q(k==='g'?db.from('messages').insert({group_id:+to,body,shared_post:+id}):db.from('dms').insert({recipient:to,body,shared_post:+id}));share=null;toast('ተልኳል')},
- sendDm:async()=>{const[b]=need('gm');await q(db.from('dms').insert({recipient:dm,body:b}))},delDm:id=>remove('dms',id),
+ sendDm:async()=>{const[b]=need('gm'),rt=replyTo?.k==='d'?replyTo.id:null;await q(db.from('dms').insert({recipient:dm,body:b,reply_to:rt}));replyTo=null},delDm:id=>remove('dms',id),
  report:async id=>{if(!confirm('ይህ መልእክት ለማናጀሩ ይታይ?'))return false;await q(db.rpc('report_dm',{m:+id}));toast('ለማናጀሩ ተልኳል')},
  delPost:id=>remove('posts',id),delCom:id=>remove('comments',id),delMsg:id=>remove('messages',id),
  delGroup:async id=>{if(confirm('ቡድኑ ከመልእክቶቹና ፈተናዎቹ ጋር ይሰረዝ?')){await q(db.from('groups').delete().eq('id',id));group=null}},
@@ -254,7 +324,33 @@ story:id=>{story=id},open:id=>{group=id||null},reload:async()=>{await loadMe()},
  newGroup:async()=>{const[n]=need('gn');await q(db.from('groups').insert({name:n}))},
  addMember:async()=>{const[u]=need('am');await q(db.from('group_members').insert({group_id:+group,user_id:u}))},
  kick:id=>q(db.from('group_members').delete().eq('group_id',group).eq('user_id',id)),
- send:async()=>{const[b]=need('gm');await q(db.from('messages').insert({group_id:+group,body:b}))},
+ send:async()=>{const[b]=need('gm'),rt=replyTo?.k==='g'?replyTo.id:null;await q(db.from('messages').insert({group_id:+group,body:b,reply_to:rt}));replyTo=null},
+ follow:async id=>{const on=myFollows.has(id);await q(on?db.from('follows').delete().eq('followee_id',id):db.from('follows').insert({followee_id:id}))},
+ react:async id=>{const[kind,mid,emoji]=id.split(':'),t=kind==='g'?'group_msg_reactions':'dm_reactions';
+  const mine=await q(db.from(t).select('*').eq('message_id',+mid).eq('user_id',me.id));
+  if(mine[0]?.emoji===emoji)await q(db.from(t).delete().eq('message_id',+mid).eq('user_id',me.id));
+  else{if(mine[0])await q(db.from(t).delete().eq('message_id',+mid).eq('user_id',me.id));await q(db.from(t).insert({message_id:+mid,emoji}))}
+  picker=null},
+ pick:id=>{picker=picker===id?null:id},
+ replyStart:id=>{replyTo=JSON.parse(decodeURIComponent(id));picker=null},
+ cancelReply:()=>{replyTo=null},
+ editStart:id=>{editingId=id},editCancel:()=>{editingId=null},
+ editSave:async id=>{const[kind,mid]=id.split(':'),b=val('ed'+mid);if(!b)throw new Error('ባዶ መልእክት መቀመጥ አይችልም');
+  await q(db.rpc(kind==='g'?'edit_group_message':'edit_dm',{m:+mid,new_body:b}));editingId=null},
+ pin:async id=>{const[mid,was]=id.split(':');await q(db.rpc('set_pinned',{m:+mid,p:was!=='true'}))},
+ rec:async kind=>{if(recState){recObj?.stop();return false}
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('ይህ መሣሪያ ድምጽ መቅዳት አይደግፍም');
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];
+  recObj=new MediaRecorder(stream);recState=kind;
+  recObj.ondataavailable=e=>recChunks.push(e.data);
+  recObj.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recChunks,{type:'audio/webm'});recState=null;recObj=null;
+   try{if(blob.size<400)return;toast('ድምፅ እየተላከ ነው…');const path=`${me.id}/${crypto.randomUUID()}.webm`;
+    await q(db.storage.from('media').upload(path,blob,{contentType:'audio/webm'}));
+    const row={body:'🎤 የድምጽ መልእክት',media_path:path,media_type:'audio'};
+    if(kind==='g')await q(db.from('messages').insert({...row,group_id:+group,reply_to:replyTo?.k==='g'?replyTo.id:null}));
+    else await q(db.from('dms').insert({...row,recipient:dm,reply_to:replyTo?.k==='d'?replyTo.id:null}));
+    replyTo=null}catch(x){toast(x.message)}await render()};
+  recObj.start();return false},
  saveMark:async()=>{const[cls,sub,n,c,a,e,nb]=need('mc','ms','mn','mk','a1','a2','a3');const r=await q(db.rpc('save_mark',{n,c,cls,sub,a:+a,e:+e,nb:+nb}));if(r!=='ok'){toast(r==='notfound'?'ተማሪው አልተገኘም። ስምና ኮድ ያረጋግጡ።':'ይህን ውጤት ሌላ መምህር አስገብቶታል።');return false}toast('ውጤቱ ተልኳል')},
  seeMark:async id=>{shownMark=id;if(me.role!=='manager')await q(db.rpc('see_mark',{m:+id}))},
  addChild:async()=>{const[n,c]=need('kn','kc');if(!await q(db.rpc('request_child',{n,c}))){toast('ተማሪው አልተገኘም');return false}toast('ጥያቄው ተልኳል')},
@@ -277,6 +373,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 document.addEventListener('change',async e=>{const k=e.target.dataset?.set;if(!k)return;const settings={...sett(),[k]:e.target.type==='checkbox'?e.target.checked:e.target.value};
  try{await q(db.from('profiles').update({settings}).eq('id',me.id));me.settings=settings;applySettings()}catch(x){toast(x.message)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='gm'&&sett().enterSend){e.preventDefault();document.querySelector('[data-a=send]').click()}});
+document.addEventListener('input',e=>{if(e.target.id==='gm')sendTyping();
+ if(e.target.id==='exq'){const v=e.target.value.trim().toLowerCase();$('exlist').querySelectorAll('.chat').forEach(c=>{c.hidden=v&&!c.textContent.toLowerCase().includes(v)})}});
 // የቡድን መልእክት ብቻ ይታደሳል፤ እየጻፉ ያሉት አይጠፋም
 setInterval(async()=>{if(!(me&&!profile&&tab==='groups'&&(group||dm)&&sett().autorefresh)||busy||document.hidden||$('gm')?.value||document.activeElement?.id==='am'||document.querySelector('details[open]'))return;if(document.activeElement?.id!=='gm')await render()},8000);
 
