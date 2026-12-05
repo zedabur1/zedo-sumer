@@ -87,6 +87,14 @@ nav button{min-width:0;font-size:11px}nav{padding-left:2px;padding-right:2px}
 .msgmenu button{display:block;width:100%;text-align:left;background:none;color:var(--fg);padding:11px 16px;border-radius:0;font-weight:400;border-bottom:1px solid var(--line)}
 .msgmenu button:last-child{border-bottom:0}.msgmenu button.danger{color:var(--red)}
 
+.bub{white-space:normal;cursor:pointer;padding:6px 10px}.bub .txt{white-space:pre-wrap}
+.bub small{float:right;margin:6px 0 0 10px;line-height:1.2;white-space:nowrap}.bub::after{content:"";display:block;clear:both}
+.bub small i{font-style:normal;letter-spacing:-3px;padding-right:3px}.bub small i.seen{color:#7fe3ff}
+.bub .rx{clear:left}.bub .rx button{font-size:12px;padding:1px 7px;opacity:1}
+.bub .msgmenu{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));margin:auto;max-width:360px;max-height:70vh;overflow:auto;z-index:20;color:var(--fg);white-space:normal;cursor:default}
+.bub .msgmenu button{padding:11px 16px;font-size:15px;opacity:1;color:var(--fg)}.bub .msgmenu button.danger{color:var(--red)}
+.msgmenu .emos{display:flex;justify-content:space-around;border-bottom:1px solid var(--line)}
+.bub .msgmenu .emos button{width:auto;border:0;padding:10px 6px;font-size:24px}
 </style><style>body{margin:0}</style></head><body><div id="app">በመጫን ላይ…</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -197,10 +205,9 @@ async function chatMedia(m){if(!m.media_path)return '';const u=await sign(m.medi
  return `<img class="pp" src="${esc(u)}" alt="ፎቶ">`}
 // --- reactions on chat messages (kind: 'g' for group messages, 'd' for dms) ---
 const EMOJIS=['👍','❤️','😂','😮','😢','🙏'];
-function reactBar(kind,id,rx){const mine=rx.find(r=>r.user_id===me.id);
+function reactBar(kind,id,rx){if(!rx.length)return '';const mine=rx.find(r=>r.user_id===me.id);
  const counts={};for(const r of rx)counts[r.emoji]=(counts[r.emoji]||0)+1;
- const chips=Object.entries(counts).map(([e,n])=>`<button class="${mine?.emoji===e?'on':''}" data-a="react" data-id="${kind}:${id}:${e}">${e} ${n}</button>`).join('');
- return `<div class="rx">${chips}<button data-a="pick" data-id="${kind}:${id}">${mine?'✎':'😊+'}</button></div>${picker===`${kind}:${id}`?`<div class="picker">${EMOJIS.map(e=>`<button data-a="react" data-id="${kind}:${id}:${e}">${e}</button>`).join('')}</div>`:''}`}
+ return `<div class="rx">${Object.entries(counts).map(([e,n])=>`<button class="${mine?.emoji===e?'on':''}" data-a="react" data-id="${kind}:${id}:${e}">${e} ${n}</button>`).join('')}</div>`}
 const quoteText=b=>esc((b||'').slice(0,80))+((b||'').length>80?'…':'');
 function quoteHtml(m,list){if(!m.reply_to)return '';const o=list.find(x=>x.id===m.reply_to);return o?`<div class="quote"><b>${esc(name(o.author??o.sender))}</b>: ${quoteText(o.body)}</div>`:''}
 function replyBar(){if(!replyTo)return '';const t=replyTo.body||'';return `<div class="quote row"><span class="grow"><b>ምላሽ ለ</b>: ${quoteText(t)}</span>${btn('✕','cancelReply','','alt')}</div>`}
@@ -208,12 +215,11 @@ function replyBar(){if(!replyTo)return '';const t=replyTo.body||'';return `<div 
 function msgMenu(kind,m,mod){if(menuFor!==`${kind}:${m.id}`)return '';
  const mine=kind==='g'?m.author===me.id:m.sender===me.id,rows=[];
  rows.push(btn('↩️ መልስ','replyStart',encodeURIComponent(JSON.stringify({k:kind,id:m.id,body:m.body}))));
- rows.push(btn('😊 ምላሽ (ኢሞጂ)','pick',`${kind}:${m.id}`));
- if(mine&&m.media_type!=='audio')rows.push(btn('✎ አርም','editStart',kind+':'+m.id));
+  if(mine&&m.media_type!=='audio')rows.push(btn('✎ አርም','editStart',kind+':'+m.id));
  if(kind==='g'&&mod)rows.push(btn(m.pinned?'📌 ከፒን አውጣ':'📌 ሰክት','pin',m.id+':'+m.pinned));
  if(kind==='d'&&!mine)rows.push(m.reported?'<button disabled>ሪፖርት ተደርጓል</button>':btn('🚩 ሪፖርት','report',m.id));
  if(mine||mod)rows.push(btn('🗑 ሰርዝ',kind==='g'?'delMsg':'delDm',m.id,'danger'));
- return `<div class="msgmenu">${rows.join('')}</div>`}
+ return `<div class="msgmenu"><div class="emos">${EMOJIS.map(e=>`<button data-a="react" data-id="${kind}:${m.id}:${e}">${e}</button>`).join('')}</div>${rows.join('')}</div>`}
 
 const time=t=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
 const seg=()=>`<div class="seg">${btn('ቡድኖች','chatTab','groups',chatTab==='groups'?'':'alt')}${btn('የግል ቻት','chatTab','private',chatTab==='private'?'':'alt')}</div>`;
@@ -225,8 +231,8 @@ async function privateView(){const all=await q(db.from('dms').select('*').order(
   const lastMine=[...th].reverse().find(m=>m.sender===me.id);
   if(th.length)q(db.rpc('mark_dm_read',{other:dm,upto:th[th.length-1].id})).catch(()=>{});
   const body=(await Promise.all(th.map(async m=>{const mine=m.sender===me.id,editing=editingId===`d:${m.id}`;
-   return `<div class="bub ${mine?'me':''}">${quoteHtml(m,th)}${sharedHtml(m,s)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','d:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?rich(m.body):''}${m.edited_at?' <span class="mut">(ተስተካክሏል)</span>':''}`}
-    <small>${time(m.created_at)}${!editing?btn('⋮','menu','d:'+m.id,'kebab'):''}${mine&&m.id===lastMine?.id?(theirRead>=m.id?' ✓✓ ታይቷል':' ✓ ተልኳል'):''}</small>
+   return `<div class="bub ${mine?'me':''}"${editing?'':` data-a="menu" data-id="d:${m.id}"`}>${quoteHtml(m,th)}${sharedHtml(m,s)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','d:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?`<span class="txt">${rich(m.body)}</span>`:''}`}
+    <small>${m.edited_at?'ተስተካክሏል ':''}${time(m.created_at)}${mine?(theirRead>=m.id?' <i class="seen" aria-label="ታይቷል">✓✓</i>':' <i aria-label="አልታየም">✓</i>'):''}</small>
     ${msgMenu('d',m,false)}
     ${reactBar('d',m.id,rx.filter(r=>r.message_id===m.id))}</div>`}))).join('');
   const tkey='d:'+[me.id,dm].sort().join('-');
@@ -246,8 +252,8 @@ V.groups=async()=>{if(dm||chatTab==='private')return privateView();const gs=awai
  const rx=msgIds.length?await q(db.from('group_msg_reactions').select('*').in('message_id',msgIds)):[];
  const pinned=list.filter(m=>m.pinned);
  const body=(await Promise.all(list.map(async m=>{const mine=m.author===me.id,editing=editingId===`g:${m.id}`;
-  return `<div class="bub ${mine?'me':''}">${mine?'':`<b>${esc(name(m.author))}</b>`}${quoteHtml(m,list)}${sharedHtml(m,sm)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','g:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?rich(m.body):''}${m.edited_at?' <span class="mut">(ተስተካክሏል)</span>':''}`}
-   <small>${time(m.created_at)}${!editing?btn('⋮','menu','g:'+m.id,'kebab'):''}</small>
+  return `<div class="bub ${mine?'me':''}"${editing?'':` data-a="menu" data-id="g:${m.id}"`}>${mine?'':`<b>${esc(name(m.author))}</b>`}${quoteHtml(m,list)}${sharedHtml(m,sm)}${editing?`<textarea id="ed${m.id}" rows="2">${esc(m.body)}</textarea>${btn('አስቀምጥ','editSave','g:'+m.id)}${btn('ተው','editCancel','','alt')}`:`${await chatMedia(m)}${m.body?`<span class="txt">${rich(m.body)}</span>`:''}`}
+   <small>${m.edited_at?'ተስተካክሏል ':''}${time(m.created_at)}</small>
    ${msgMenu('g',m,mod)}
    ${reactBar('g',m.id,rx.filter(r=>r.message_id===m.id))}</div>`}))).join('');
  return `<div class="top">${btn('←','open','','alt')}${av(g.name)}<div class="grow"><b>${esc(g.name)}</b><div class="mut">${ids.length} አባላት</div></div></div>
@@ -387,6 +393,7 @@ const kid=(id,s)=>{const[p,c]=id.split('|');return q(db.rpc('set_child',{p,c,s})
 let busy=false;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');
  if(!b){if(menuFor&&!e.target.closest('.msgmenu')){menuFor=null;await render()}return}
+ if(b.classList.contains('bub')&&e.target.closest('audio,video,a,textarea,input,.msgmenu'))return;
  if(busy)return;busy=true;b.disabled=true;if(!['menu','pick'].includes(b.dataset.a))menuFor=null;
  try{if(await A[b.dataset.a](b.dataset.id)!==false)await render()}catch(x){toast(x.message)}finally{busy=false;b.disabled=false}});
 document.addEventListener('change',async e=>{const k=e.target.dataset?.set;if(!k)return;const settings={...sett(),[k]:e.target.type==='checkbox'?e.target.checked:e.target.value};
