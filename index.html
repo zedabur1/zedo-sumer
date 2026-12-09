@@ -127,6 +127,7 @@ a.link{display:block;overflow-wrap:anywhere;color:var(--pri);padding:8px 0;borde
 .topics{margin-bottom:4px}
 .smapw{height:280px;border-radius:14px;border:1px solid var(--line);margin:8px 0;z-index:0;background:var(--card)}
 .scard.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}.scard b{font-size:16px}.dist{color:var(--ok);font-weight:700;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg)}.chip input{width:auto;margin:0}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.row3 select{min-width:0}
 .leaflet-container{font:inherit}
 </style><style>body{margin:0}</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"></head><body><div id="app">በመጫን ላይ…</div>
@@ -549,6 +550,7 @@ function pickSet(lat,lng,zoom){pLL={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};if(
 function pickInit(){if(!mapOK()||!$('pmap'))return;if(pmap&&pmap._container===$('pmap')){pmap.invalidateSize();return}if(pmap)try{pmap.remove()}catch{}pmap=mkMap('pmap');pmk=null;pmap.on('click',e=>pickSet(e.latlng.lat,e.latlng.lng));pmap.on('moveend',()=>osmLoad(pmap,0,(n,la,lo)=>{pickSet(la,lo);if(n&&$('sn')&&!val('sn'))$('sn').value=n;toast('✓ ቦታው ተመርጧል'+(n?'፦ '+n:''))}));
  const c=selCenter(val('rg'),val('zo'),val('wd'));if(pLL){pickSet(pLL.lat,pLL.lng);pmap.setView([pLL.lat,pLL.lng],14)}else if(c)pmap.setView(c,val('wd')?11:8);setTimeout(()=>pmap&&pmap.invalidateSize(),50)}
 document.addEventListener('toggle',e=>{if(e.target.open&&e.target.querySelector?.('#pmap'))setTimeout(pickInit,30)},true);
+const SUBJ=['አማርኛ','English','ሒሳብ','ፊዚክስ','ኬሚስትሪ','ባዮሎጂ','ታሪክ','ጂኦግራፊ','ሲቪክስ','ኢኮኖሚክስ','ICT','አካባቢ ሳይንስ','ስነ ጥበብ','ስፖርት','ኦሮምኛ','ትግርኛ','ሶማሊኛ','አፋርኛ'];
 V.school=async()=>{const sid=me.school_id;if(!sid)return me.role==='director'?card('ለእርስዎ ት/ቤት አልተመደበም። ማናጀሩን ያነጋግሩ።'):joinView();
  const[sc,cls,tch,cmem]=await Promise.all([q(db.from('schools').select('*').eq('id',sid)),q(db.from('classes').select('*').eq('school_id',sid).order('grade').order('section')),q(db.from('teaching').select('*').order('id',{ascending:false})),q(db.from('class_members').select('*'))]);
  const cl=c=>`ክፍል ${esc(c.grade)} – ${esc(c.section)}`,cname=id=>{const c=cls.find(x=>x.id===id);return c?cl(c):''},head=`<h2>${esc(sc[0]?.name||'ት/ቤት')}</h2>`;
@@ -559,13 +561,13 @@ V.school=async()=>{const sid=me.school_id;if(!sid)return me.role==='director'?ca
   return head+card(`<div class="mut">ክፍልና ሴክሽን ይመዝግቡ፣ ስም ጠሪ መምህር ይመድቡ፣ የመምህራንን የማስተማር ጥያቄ ያጽድቁ።</div>`)
   +card(`<b>ክፍሎችና ሴክሽኖች</b>${cls.map(c=>`<div class="mrow"><div class="row"><b class="grow">${cl(c)}</b>${btn('🗑','delClass',c.id,'alt')}</div><label class="mut">ስም ጠሪ መምህር<select data-hr="${c.id}"><option value="">— አልተመደበም —</option>${teachers.map(t=>`<option value="${t.id}" ${c.homeroom===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>`).join('')||'<div class="mut">እስካሁን ክፍል የለም።</div>'}<div class="row">${input('cg','ክፍል (ለምሳሌ 9)','text','maxlength="20"')}${input('cs','ሴክሽን (ለምሳሌ A)','text','maxlength="20"')}</div>${btn('ክፍል ጨምር','addClass')}`)
   +card(`<b>የት/ቤቱ ቦታ</b><div class="mut">ተማሪዎችና መምህራን ት/ቤቱን በካርታ ላይ እንዲያገኙ ቦታውን ያስቀምጡ።</div>${locPicker(sc[0]||{})}${btn('ቦታ አስቀምጥ','saveLoc')}`)
-  +card(`<b>የመምህራን የማስተማር ጥያቄዎች</b>${reqs.map(t=>`<div class="row"><span class="grow">${esc(name(t.teacher_id))} · ${esc(t.subject)} · ${cname(t.class_id)}</span>${btn('አጽድቅ','tOk',t.id)}${btn('ከልክል','tNo',t.id,'alt')}</div>`).join('')||'<div class="mut">የለም።</div>'}`)
+  +card(`<b>የመምህራን የማስተማር ጥያቄዎች</b>${[...new Set(reqs.map(t=>t.teacher_id))].map(tid=>`<div class="mrow"><div class="row"><b class="grow">${esc(name(tid))}</b>${btn('ሁሉንም አጽድቅ','tOkAll',tid)}</div>${reqs.filter(t=>t.teacher_id===tid).map(t=>`<div class="row"><span class="grow">${esc(t.subject)} · ${cname(t.class_id)}</span>${btn('አጽድቅ','tOk',t.id)}${btn('ከልክል','tNo',t.id,'alt')}</div>`).join('')}</div>`).join('')||'<div class="mut">የለም።</div>'}`)
   +card(`<b>የጸደቁ ምደባዎች</b>${tch.filter(t=>t.status==='approved').map(t=>`<div class="mut">${esc(name(t.teacher_id))} · ${esc(t.subject)} · ${cname(t.class_id)}</div>`).join('')||'<div class="mut">የለም።</div>'}`)}
  const home=cls.find(c=>c.homeroom===me.id);
  return head+card(`<b>ስም ጠሪ የሆኑበት ክፍል</b><div>${home?cl(home):'<span class="mut">እስካሁን አልተመደቡም (ዳይሬክተሩ ይመድባል)</span>'}</div>`)
   +(home?card(`<b>የክፍል ጥያቄዎች</b>${cmem.filter(r=>r.class_id===home.id).map(r=>`<div class="row"><span class="grow">${esc(name(r.student_id))} <span class="mut">${({pending:'በመጠበቅ ላይ',approved:'ጸድቋል',rejected:'ተከልክሏል'})[r.status]}</span></span>${r.status!=='approved'?btn('አጽድቅ','cmOk',r.student_id):''}${r.status!=='rejected'?btn(r.status==='approved'?'አስወጣ':'ከልክል','cmNo',r.student_id,'alt'):''}</div>`).join('')||'<div class="mut">የለም።</div>'}`):'')
   +card(`<b>የማስተምርባቸው ክፍሎች</b>${tch.map(t=>`<div class="row"><span class="grow">${esc(t.subject)} · ${cname(t.class_id)} <span class="mut">${({pending:'በመጠበቅ ላይ',approved:'ጸድቋል',rejected:'ተከልክሏል'})[t.status]}</span></span>${btn('×','delTeach',t.id,'alt')}</div>`).join('')||'<div class="mut">እስካሁን የለም።</div>'}`)
-  +card(`<b>አዲስ የማስተማር ጥያቄ</b><select id="tc" aria-label="ክፍል">${cls.map(c=>`<option value="${c.id}">${cl(c)}</option>`).join('')}</select>${input('ts','ትምህርት (ለምሳሌ ሒሳብ)','text','maxlength="40"')}${btn('ጥያቄ ላክ','reqTeach')}<div class="mut">ዳይሬክተሩ ሲያጸድቀው ይጸናል።</div>`)+card(btn('ከት/ቤቱ ውጣ','leaveSchool','','alt'))};
+  +card(`<b>አዲስ የማስተማር ጥያቄ</b><div class="mut">የሚያስተምሩባቸውን ክፍሎች ሁሉ ይምረጡ፦</div><div class="chips">${cls.map(c=>`<label class="chip"><input type="checkbox" class="tcl" value="${c.id}"> ${cl(c)}</label>`).join('')||'<span class="mut">ዳይሬክተሩ ገና ክፍል አልመዘገበም።</span>'}</div><div class="mut">የሚያስተምሩትን ትምህርት ይምረጡ፦</div><div class="chips">${SUBJ.map(s=>`<label class="chip"><input type="checkbox" class="tsb" value="${s}"> ${s}</label>`).join('')}</div>${input('ts','ሌላ ትምህርት (ከላይ ከሌለ ይጻፉ)','text','maxlength="40"')}${btn('ጥያቄ ላክ','reqTeach')}<div class="mut">ለእያንዳንዱ ክፍልና ትምህርት ጥያቄ ይላካል፤ ዳይሬክተሩ ሲያጸድቀው ይጸናል።</div>`)+card(btn('ከት/ቤቱ ውጣ','leaveSchool','','alt'))};
 const TOGGLES={big:'ትልቅ ፊደል',bold:'ወፍራም ፊደል',spaced:'ሰፊ የመስመር ክፍተት',contrast:'ከፍተኛ ንፅፅር',compact:'ጠባብ አቀማመጥ',wide:'ሰፊ ገጽ',square:'ባለ ማዕዘን ንድፍ',nomotion:'እንቅስቃሴ ቀንስ',nostory:'ስቶሪ ደብቅ',nopic:'ፎቶዎችን ደብቅ',nolikes:'ላይክ ደብቅ',nocom:'አስተያየት ደብቅ',noava:'የመገለጫ ምልክት ደብቅ',nobadge:'ቀይ ምልክቶችን ደብቅ',noart:'ትልቅ ሥዕል ደብቅ'};
 const PREFS={confirmDel:'ከመሰረዝ በፊት ጠይቅ',enterSend:'Enter ሲነካ መልእክት ላክ',autorefresh:'የቡድን መልእክት በራሱ ይታደስ'};
 V.settings=async()=>{let code='';if(me.role==='student'){const c=await q(db.from('student_codes').select('*').eq('student_id',me.id));code=c[0]?.code||''}
@@ -708,7 +710,10 @@ schoolYes:id=>q(db.rpc('set_school_status',{s:+id,st:'approved'})),schoolNo:id=>
  findUser:async()=>{const[t]=need('ufind');uRes=await q(db.rpc('find_user',{term:t}))},
  addClass:async()=>{const[g,sx]=need('cg','cs');const{error}=await db.from('classes').insert({school_id:me.school_id,grade:g,section:sx});if(error)throw error.code==='23505'?new Error('ይህ ክፍል ተመዝግቧል'):error},
  delClass:async id=>{if(!confirm('ክፍሉ ይሰረዝ?'))return false;await q(db.from('classes').delete().eq('id',+id))},
- reqTeach:async()=>{const[c,sj]=need('tc','ts');const{error}=await db.from('teaching').insert({class_id:+c,subject:sj});if(error)throw error.code==='23505'?new Error('ይህ ጥያቄ አስቀድሞ አለ'):error;toast('ተልኳል')},
+ reqTeach:async()=>{const cs=[...document.querySelectorAll('.tcl:checked')].map(x=>+x.value),ss=[...document.querySelectorAll('.tsb:checked')].map(x=>x.value),o=val('ts');if(o)ss.push(o);
+  if(!cs.length)throw new Error('ቢያንስ አንድ ክፍል ይምረጡ');if(!ss.length)throw new Error('ቢያንስ አንድ ትምህርት ይምረጡ');if(cs.length*ss.length>60)throw new Error('በአንድ ጊዜ ከ60 ጥያቄ አይበልጥም');
+  const rows=cs.flatMap(c=>ss.map(s=>({class_id:c,subject:s})));await q(db.from('teaching').upsert(rows,{onConflict:'teacher_id,class_id,subject',ignoreDuplicates:true}));toast(rows.length+' ጥያቄ ተልኳል')},
+ tOkAll:async id=>{const l=(await q(db.from('teaching').select('*').eq('teacher_id',id).eq('status','pending')));for(const t of l)await q(db.rpc('set_teaching',{t:t.id,s:'approved'}));toast(l.length+' ጸድቋል')},
  delTeach:id=>q(db.from('teaching').delete().eq('id',+id)),
  tOk:id=>q(db.rpc('set_teaching',{t:+id,s:'approved'})),tNo:id=>q(db.rpc('set_teaching',{t:+id,s:'rejected'})),
  follow:async id=>{const on=myFollows.has(id);await q(on?db.from('follows').delete().eq('followee_id',id):db.from('follows').insert({followee_id:id}))},
