@@ -524,9 +524,23 @@ function joinPaint(fit){let rows=jall.filter(x=>(!jsel.r||x.region===jsel.r)&&(!
  if(pts.length>1)jmap.fitBounds(pts,{padding:[30,30],maxZoom:14});else if(pts.length===1)jmap.setView(pts[0],jsel.w?13:12);else if(c)jmap.setView(c,jsel.w?11:jsel.z?9:7);else jmap.setView(ET0,5)}
 document.addEventListener('input',e=>{if(e.target.id==='sq'&&$('jlist')){jq=e.target.value;joinPaint(false)}});
 
+// Plus Code (Open Location Code) እና ከGoogle Maps የተቀዳ ቦታ ማንበቢያ
+const OA='23456789CFGHJMPQRVWX';
+function olcDecode(c){c=c.replace('+','').toUpperCase();let la=-90,lo=-180,r=20;const n=Math.min(c.length,10);for(let i=0;i<n;i+=2){la+=OA.indexOf(c[i])*r;lo+=OA.indexOf(c[i+1])*r;if(i+2<n)r/=20}
+ let sh=r,sw=r;if(c.length>10){let a=.000125,b=.000125;for(let i=10;i<c.length;i++){const d=OA.indexOf(c[i]);a/=5;b/=4;la+=Math.floor(d/4)*a;lo+=(d%4)*b}sh=a;sw=b}else{sh=sw=c.length<10?r:.000125}
+ return[la+sh/2,lo+sw/2,sh]}
+function olcPrefix(la,lo,len){la+=90;lo+=180;let s='',r=20;for(let i=0;i<len/2;i++){const a=Math.floor(la/r),b=Math.floor(lo/r);s+=OA[a]+OA[b];la-=a*r;lo-=b*r;r/=20}return s}
+function parsePlace(t,ref){t=(t||'').trim();let m;
+ if((m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))||(m=t.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/))||(m=t.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)))return[+m[1],+m[2]];
+ if((m=t.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/)))return[+m[1],+m[2]];
+ if((m=t.match(/([23456789CFGHJMPQRVWX]{2,8})\+([23456789CFGHJMPQRVWX]{0,7})/i))){let code=(m[1]+'+'+m[2]).toUpperCase();
+  if(m[1].length<8){if(!ref)throw new Error('አጭር ኮድ ነው፤ መጀመሪያ ክልል፣ ዞንና ወረዳ ይምረጡ');const pad=8-m[1].length,res=Math.pow(20,2-pad/2),edge=res/2,full=olcPrefix(ref[0],ref[1],pad)+m[1]+'+'+m[2];let[la,lo]=olcDecode(full);
+   if(ref[0]+edge<la&&la-res>=-90)la-=res;else if(ref[0]-edge>la)la+=res;if(ref[1]+edge<lo)lo-=res;else if(ref[1]-edge>lo)lo+=res;return[la,lo]}
+  if(m[2].length<2)throw new Error('ኮዱ አልተሟላም');const d=olcDecode(code);return[d[0],d[1]]}
+ return null}
 // ዳይሬክተር የት/ቤት ቦታ መምረጫ
 let pmap,pmk,pLL=null;
-const locPicker=(c={})=>`<select id="rg" data-cs="p" aria-label="ክልል">${optH(ethOpts(),c.region,'ክልል')}</select><select id="zo" data-cs="p" aria-label="ዞን">${optH(c.region?ethOpts(c.region):[],c.zone,'ዞን')}</select><select id="wd" data-cs="p" aria-label="ወረዳ">${optH(c.zone?ethOpts(c.region,c.zone):[],c.woreda,'ወረዳ')}</select>${mapOK()?'<div id="pmap" class="smapw"></div>':'<div class="note">ካርታው አልተጫነም (ኢንተርኔት ያረጋግጡ)።</div>'}<div id="pinfo" class="mut">${pLL?'✓ ቦታ ተመርጧል':'በካርታው ላይ የት/ቤቱን ቦታ ይንኩ'}</div>${btn('📍 የአሁኑ ቦታዬ (እዚህ ት/ቤት ከሆኑ)','pkLocate','','alt')}`;
+const locPicker=(c={})=>`<select id="rg" data-cs="p" aria-label="ክልል">${optH(ethOpts(),c.region,'ክልል')}</select><select id="zo" data-cs="p" aria-label="ዞን">${optH(c.region?ethOpts(c.region):[],c.zone,'ዞን')}</select><select id="wd" data-cs="p" aria-label="ወረዳ">${optH(c.zone?ethOpts(c.region,c.zone):[],c.woreda,'ወረዳ')}</select>${mapOK()?'<div id="pmap" class="smapw"></div>':'<div class="note">ካርታው አልተጫነም (ኢንተርኔት ያረጋግጡ)።</div>'}<div class="row"><input id="pc" class="grow" placeholder="Plus Code ወይም ከGoogle Maps የተቀዳ (MVG2+V6Q ወይም 7.68, 36.83)" autocomplete="off">${btn('አስገባ','pcGo','','alt')}</div><div id="pinfo" class="mut">${pLL?'✓ ቦታ ተመርጧል':'በካርታው ላይ የት/ቤቱን ቦታ ይንኩ'}</div>${btn('📍 የአሁኑ ቦታዬ (እዚህ ት/ቤት ከሆኑ)','pkLocate','','alt')}`;
 function pickSet(lat,lng,zoom){pLL={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};if($('pinfo'))$('pinfo').textContent='✓ ቦታ ተመርጧል';if(!pmap)return;if(pmk)pmk.setLatLng([lat,lng]);else pmk=L.circleMarker([lat,lng],{radius:11,color:'#fff',weight:3,fillColor:'#d92d3a',fillOpacity:1}).addTo(pmap);if(zoom)pmap.setView([lat,lng],zoom)}
 function pickInit(){if(!mapOK()||!$('pmap'))return;if(pmap&&pmap._container===$('pmap')){pmap.invalidateSize();return}if(pmap)try{pmap.remove()}catch{}pmap=mkMap('pmap');pmk=null;pmap.on('click',e=>pickSet(e.latlng.lat,e.latlng.lng));pmap.on('moveend',()=>osmLoad(pmap,0,(n,la,lo)=>{pickSet(la,lo);if(n&&$('sn')&&!val('sn'))$('sn').value=n;toast('✓ ቦታው ተመርጧል'+(n?'፦ '+n:''))}));
  const c=selCenter(val('rg'),val('zo'),val('wd'));if(pLL){pickSet(pLL.lat,pLL.lng);pmap.setView([pLL.lat,pLL.lng],14)}else if(c)pmap.setView(c,val('wd')?11:8);setTimeout(()=>pmap&&pmap.invalidateSize(),50)}
@@ -676,6 +690,7 @@ story:id=>{story=id},open:id=>{group=id||null;ginfo=null;topic=null;attachFor=nu
  schoolYes:id=>q(db.rpc('set_school_status',{s:+id,st:'approved'})),schoolNo:id=>q(db.rpc('set_school_status',{s:+id,st:'rejected'})),
  nearMe:async()=>{jme=await gps();jsel={r:'',z:'',w:''}},
  jfocus:id=>{jsid=+id;joinPaint(false);const m=jmk[id];if(m)jmap.setView(m.getLatLng(),Math.max(jmap.getZoom(),14));$('sc'+id)?.scrollIntoView({block:'nearest',behavior:'smooth'});return false},
+ pcGo:()=>{const t=val('pc');if(!t)throw new Error('ኮዱን ወይም መጋጠሚያውን ይጻፉ');const ref=selCenter(val('rg'),val('zo'),val('wd'))||(pmap?[pmap.getCenter().lat,pmap.getCenter().lng]:null);const r=parsePlace(t,ref);if(!r)throw new Error('አልተነበበም። Plus Code፣ መጋጠሚያ (7.68, 36.83) ወይም የGoogle Maps ረጅም ሊንክ ይሁን');if(r[0]<3||r[0]>15.5||r[1]<32||r[1]>48.5)throw new Error('ቦታው ከኢትዮጵያ ውጭ ነው፤ ኮዱን ያረጋግጡ');pickSet(r[0],r[1],17);toast('✓ ቦታው ተመርጧል');return false},
  pkLocate:async()=>{const p=await gps();pickSet(p.lat,p.lng,16);return false},
  saveLoc:async()=>{if(!pLL)throw new Error('በካርታው ላይ የት/ቤቱን ቦታ ይንኩ');await q(db.from('schools').update({region:val('rg'),zone:val('zo'),woreda:val('wd'),lat:pLL.lat,lng:pLL.lng}).eq('id',me.school_id));toast('ቦታው ተቀምጧል')},
  joinSchool:async id=>{if(!confirm('ወደዚህ ት/ቤት ይግቡ?'))return false;await q(db.rpc('join_school',{s:+id}));await loadMe()},
