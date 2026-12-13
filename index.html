@@ -130,6 +130,8 @@ a.link{display:block;overflow-wrap:anywhere;color:var(--pri);padding:8px 0;borde
 .gmenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.gmenu button,button.chip{background:var(--card);color:var(--fg);border:1px solid var(--line);opacity:1}.gmenu button.on,button.chip.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
 .cell{width:34px;height:30px;padding:0;border:1px solid var(--line);background:var(--bg);color:var(--fg);opacity:1;font-weight:700}.cell.a{background:#d92d3a22;color:var(--red)}.cell.l{background:#ffc53d33}.hd{background:none;color:var(--fg);border:0;padding:2px 4px;opacity:1;font-weight:700;text-decoration:underline dotted}.tw input.sc{width:64px;padding:6px;text-align:center}.tw .wk{background:var(--bg)}.tw th:nth-child(2),.tw td:nth-child(2){position:sticky;left:0;background:var(--card);z-index:1}
 .tw{overflow:auto}.tw table{border-collapse:collapse;width:100%;font-size:14px}.tw th,.tw td{border:1px solid var(--line);padding:6px;text-align:center;white-space:nowrap}.tw td:nth-child(2){text-align:left}
+.pcard{background:#fff;color:#000;border:1px solid var(--line);border-radius:10px;padding:14px}.pcard h3{margin:4px 0;text-align:center}.pcard table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}.pcard th,.pcard td{border:1px solid #888;padding:4px 3px;text-align:center}.pcard .ov{overflow-x:auto}.pcard td:first-child,.pcard th:first-child{text-align:left}.pcard .sum{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-weight:700}
+@media print{header,nav,.noprint,#toast,.toast{display:none!important}body{background:#fff!important}.pcard{border:0;padding:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg)}.chip input{width:auto;margin:0}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.row3 select{min-width:0}
 .leaflet-container{font:inherit}
@@ -509,6 +511,43 @@ async function gradebook(){
  const vv=(i,id)=>gb.vals[i+'|'+id]??sc.find(x=>x.kind===k&&x.item===i&&x.student_id===id)?.value??'';gb.vf=vv;
  return out+card(`<b>${KL[k]} · ${esc(gb.s)}</b><div class="mut">የአምዱን ራስጌ ይንኩ → ከፍተኛ ነጥብና ስም ይቀይራሉ። ባዶ የተተወ አይያዝም።</div><div class="tw"><table><tr>${hd4}${items.map(i=>`<th><button class="hd" ${ro?'disabled':`data-a="itm" data-id="${i}"`}>${esc(cf(i).label||'#'+i)}<br><small>/${fmt(cf(i).max)}</small></button></th>`).join('')}<th class="wk">ድምር</th></tr>${roster.map((s,r)=>`<tr>${nm(s,r)}${sx(s)}${items.map(i=>`<td><input type="number" class="sc" data-i="${i}" data-s="${s.id}" min="0" step="any" inputmode="decimal" ${ro?'disabled':''} value="${vv(i,s.id)}"></td>`).join('')}<td class="wk"><b>${fmt(items.reduce((a,i)=>a+(+vv(i,s.id)||0),0))}</b></td></tr>`).join('')}</table></div>${ro?'':`<div class="row">${btn('+ አምድ ጨምር','addItem','','alt')}${btn('ነጥቦችን አስቀምጥ','saveScores')}</div>`}`)}
 
+
+let cd=null,dmS={c:null,t:null};
+const cardCalc=(sc,cfg,att,sid)=>{const subs=[...new Set(cfg.map(x=>x.subject))].sort((a,b)=>a.localeCompare(b,'am'));
+ const rows=subs.map(sub=>{const kinds=Object.keys(KL).filter(k=>cfg.some(x=>x.subject===sub&&x.kind===k));
+  const per=kinds.map(k=>({k,s:sc.filter(x=>x.subject===sub&&x.kind===k&&x.student_id===sid).reduce((a,x)=>a+ +x.value,0),m:cfg.filter(x=>x.subject===sub&&x.kind===k).reduce((a,x)=>a+ +x.max,0)}));
+  const has=sc.some(x=>x.subject===sub&&x.student_id===sid),sum=per.reduce((a,x)=>a+x.s,0),tot=per.reduce((a,x)=>a+x.m,0);
+  return{sub,per,sum,tot,pct:has&&tot?sum/tot*100:null}});
+ const ps=rows.filter(r=>r.pct!=null),avg=ps.length?ps.reduce((a,r)=>a+r.pct,0)/ps.length:null;
+ const mine=att.filter(a=>a.student_id===sid);
+ return{rows,avg,total:rows.reduce((a,r)=>a+r.sum,0),abs:mine.filter(a=>a.status==='a').length,late:mine.filter(a=>a.status==='l').length}};
+const rankOf=(sc,cfg,att,ids,sid)=>{const av=ids.map(i=>({i,a:cardCalc(sc,cfg,att,i).avg})).filter(x=>x.a!=null),me_=av.find(x=>x.i===sid);return me_?{r:1+av.filter(x=>x.a>me_.a+1e-9).length,n:av.length}:null};
+async function cardView(){
+ const{sid,cid,t}=cd;
+ const[sc,cfg,att,cl]=await Promise.all([q(db.from('scores').select('*').eq('class_id',cid).eq('term',t)),q(db.from('score_cfg').select('*').eq('class_id',cid).eq('term',t)),q(db.from('attendance').select('*').eq('class_id',cid).eq('term',t)),q(db.from('classes').select('*').eq('id',cid))]);
+ const sch=await tryQ(db.from('schools').select('name,name_am').eq('id',cl[0]?.school_id||0));
+ const c=cl[0],sn=sch[0],ids=[...new Set(sc.map(x=>x.student_id))],d=cardCalc(sc,cfg,att,sid),rk=ids.length>1?rankOf(sc,cfg,att,ids,sid):null;
+ const pc=v=>v==null?'–':Math.round(v)+'%';
+ const body=d.rows.length?`<div class="ov"><table><tr><th>ትምህርት</th>${Object.values(KL).map(l=>`<th>${l}</th>`).join('')}<th>ድምር</th><th>%</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.sub)}</td>${Object.keys(KL).map(k=>{const p=r.per.find(x=>x.k===k);return `<td>${p?fmt(p.s)+'/'+fmt(p.m):'–'}</td>`}).join('')}<td><b>${fmt(r.sum)}/${fmt(r.tot)}</b></td><td>${pc(r.pct)}</td></tr>`).join('')}</table></div>`:'<p>በዚህ ሴሚስተር ነጥብ አልተያዘም።</p>';
+ return `<div class="row noprint">${btn('← ተመለስ','closeCard','','alt')}${btn('📄 አውርድ / አትም (PDF)','printCard')}</div><div class="pcard"><h3>${esc(sn?.name_am||sn?.name||'ት/ቤት')}</h3>${sn?.name_am&&sn?.name?`<div style="text-align:center">${esc(sn.name)}</div>`:''}<h3>የተማሪ ውጤት ካርድ</h3><div style="text-align:center">${TN(t)}</div>
+ <div class="sum" style="margin:10px 0"><span>ስም፦ ${esc(name(sid))}</span><span>ክፍል፦ ${c?esc(c.grade)+' – '+esc(c.section):''}</span></div>${body}
+ <div class="sum"><span>አማካይ፦ ${d.avg==null?'–':d.avg.toFixed(1)+'%'}</span><span>ጠቅላላ ድምር፦ ${fmt(d.total)}</span>${rk?`<span>ደረጃ፦ ${rk.r} / ${rk.n}</span>`:''}</div>
+ <div class="sum" style="margin-top:6px"><span>የቀረባቸው ቀናት፦ ${d.abs}</span><span>የዘገየባቸው፦ ${d.late}</span></div><div class="mut" style="margin-top:12px">የክፍል መምህር ፊርማ፦ ____________ &nbsp; የዳይሬክተር ፊርማ፦ ____________ &nbsp; ቀን፦ ________</div></div>`}
+async function dirMarks(){
+ const[cls,sch,cfgAll]=await Promise.all([q(db.from('classes').select('*').eq('school_id',me.school_id).order('grade').order('section')),q(db.from('schools').select('term').eq('id',me.school_id)),q(db.from('score_cfg').select('class_id,term'))]);
+ const curT=sch[0]?.term||'2019-1',terms=[...new Set([curT,...cfgAll.map(x=>x.term)])].sort().reverse();if(!terms.includes(dmS.t))dmS.t=curT;
+ const cl=c=>`ክፍል ${esc(c.grade)} – ${esc(c.section)}`;
+ let out=card(`<b>የት/ቤቱ ውጤቶች (ማየት ብቻ)</b><div class="mut">${TN(dmS.t)}${dmS.t===curT?' · አሁን ያለው':''}</div>${termChips(terms,dmS.t,'dmt')}`);
+ if(!cls.length)return out+card('እስካሁን ክፍል የለም።');
+ if(!dmS.c||!cls.some(c=>c.id===dmS.c))return out+cls.map(c=>card(`<div class="row"><b class="grow">${cl(c)}</b>${btn('ክፈት','dmc',c.id)}</div>`)).join('');
+ const c=cls.find(x=>x.id===dmS.c);
+ const[ros,sc,cfg,att]=await Promise.all([q(db.rpc('class_roster',{c:c.id})),q(db.from('scores').select('*').eq('class_id',c.id).eq('term',dmS.t)),q(db.from('score_cfg').select('*').eq('class_id',c.id).eq('term',dmS.t)),q(db.from('attendance').select('*').eq('class_id',c.id).eq('term',dmS.t))]);
+ const roster=srt(ros),subs=[...new Set(cfg.map(x=>x.subject))].sort((a,b)=>a.localeCompare(b,'am')),ids=roster.map(s=>s.id);
+ out+=card(`<div class="row"><b class="grow">${cl(c)}</b>${btn('← ክፍሎች','dmc','','alt')}</div>`);
+ if(!roster.length)return out+card('በዚህ ክፍል የጸደቀ ተማሪ የለም።');
+ if(!subs.length&&!att.length)return out+card('በዚህ ሴሚስተር ምንም ውጤት ወይም ስም መጥሪያ አልተያዘም።');
+ const pc=v=>v==null?'–':Math.round(v)+'%';
+ return out+card(`<div class="mut">የተማሪ ስም ሲነኩ ካርዱ ይከፈታል። ቁጥሮቹ የትምህርቱ መቶኛ ናቸው።</div><div class="tw"><table><tr><th>#</th><th>ስም</th>${subs.map(s=>`<th>${esc(s)}</th>`).join('')}<th>አማካይ</th><th>ደረጃ</th><th>ቀሪ</th></tr>${roster.map((s,i)=>{const d=cardCalc(sc,cfg,att,s.id),rk=rankOf(sc,cfg,att,ids,s.id);return `<tr><td>${i+1}</td><td><button class="hd" data-a="dmCard" data-id="${s.id}">${esc(s.name)}</button></td>${subs.map(sb=>`<td>${pc(d.rows.find(r=>r.sub===sb)?.pct)}</td>`).join('')}<td><b>${d.avg==null?'–':d.avg.toFixed(1)+'%'}</b></td><td>${rk?rk.r:'–'}</td><td>${d.abs||''}</td></tr>`}).join('')}</table></div>`)}
 let msT=null;
 async function myScores(){
  const[sc0,cfg0,att0,cls]=await Promise.all([q(db.from('scores').select('*')),q(db.from('score_cfg').select('*')),q(db.from('attendance').select('*')),q(db.from('classes').select('*'))]);
@@ -523,10 +562,11 @@ async function myScores(){
   return card(`<b>${me.role==='parent'?esc(name(sid))+' · ':''}${esc(sub)}</b> <span class="mut">${cl(+cid)}</span>${kinds.map(k=>`<div class="row"><span class="grow">${KL[k]}${kv(k).length>1?` <span class="mut">(${kv(k).length})</span>`:''}</span><b>${fmt(ks(k))}</b><span class="mut">/${fmt(km(k))}</span></div>`).join('')}<div class="row"><b class="grow">ድምር</b><b>${fmt(sum)}/${fmt(tot)}</b><span class="mut">${tot?Math.round(sum/tot*100):0}%</span></div>`)}).join('');
  const ab={};att.forEach(a=>{const o=ab[a.student_id]??={a:0,l:0,p:0};o[a.status]++});
  const attc=Object.keys(ab).length?card(`<b>የስም መጥሪያ</b>${Object.entries(ab).map(([s,o])=>`<div class="row"><span class="grow">${me.role==='parent'?esc(name(s)):'እኔ'}</span><span class="mut">ተገኝቷል ${o.p} · ቀርቷል ${o.a} · ዘግይቷል ${o.l}</span></div>`).join('')}`):'';
- return '<h3>የክፍል ውጤቶች</h3>'+`<div class="mut">${TN(msT)}</div>`+termChips(terms,msT,'mst')+(cards||card('በዚህ ሴሚስተር ነጥብ የለም።'))+attc}
-V.result=async()=>{const[marks,seen]=await Promise.all([q(db.from('marks').select('*').order('updated_at',{ascending:false})),q(db.from('mark_seen').select('*'))]);
+ const pairs=[...new Set(sc.map(x=>x.student_id+'|'+x.class_id))],cbtn=pairs.map(p=>btn('📄 '+(me.role==='parent'?name(p.split('|')[0])+' · ':'')+'ካርድ አሳይ','openCard',p,'alt')).join('');
+ return '<h3>የክፍል ውጤቶች</h3>'+`<div class="mut">${TN(msT)}</div>`+termChips(terms,msT,'mst')+(cards||card('በዚህ ሴሚስተር ነጥብ የለም።'))+attc+(cbtn?card('<b>የውጤት ካርድ</b>'+cbtn):'')}
+V.result=async()=>{if(cd)return await cardView();const[marks,seen]=await Promise.all([q(db.from('marks').select('*').order('updated_at',{ascending:false})),q(db.from('mark_seen').select('*'))]);
  let h='<h2>የክፍል ውጤት ቦት</h2>';
- if(me.role==='director')return h+card('ውጤት ማየት በሚቀጥሉት ደረጃዎች ይጨመራል።');
+ if(me.role==='director')return h+await dirMarks();
  if(me.role==='manager')return '<h2>ሁሉም ውጤቶች</h2>'+(marks.map(m=>`<div class="mut">መምህር፦ ${esc(name(m.teacher_id))}</div>${report(m)}`).join('')||card('እስካሁን ውጤት የለም።'));
  if(me.role==='teacher')return h+await gradebook()+(marks.length?'<h2>የድሮ ውጤቶች</h2>'+marks.map(report).join(''):'');
  if(me.role==='parent'){const kids=await q(db.from('children').select('*'));h+=card(`<b>ልጅ ማገናኘት</b>${input('kn','የልጁ ሙሉ ስም')}${input('kc','የልጁ ኮድ')}${btn('ጥያቄ ላክ','addChild')}${kids.map(k=>`<div class="mut">${esc(name(k.student_id))}፦ ${({pending:'ማጽደቅ በመጠበቅ ላይ',approved:'ጸድቋል',rejected:'ተከልክሏል'})[k.status]}</div>`).join('')}`)}
@@ -728,7 +768,7 @@ const A={
   if(await Notification.requestPermission()!=='granted')throw new Error('ፈቃድ አልተሰጠም። ከብራውዘሩ መቼት ይፍቀዱ');
   await navigator.serviceWorker.register('sw.js');store('zn','1');lastSeenIds=null;checkNew();toast('ማሳወቂያ በርቷል')},
  compose:()=>{$('composer').open=true;$('np').focus();return false},focus:id=>{const e=$('c'+id),d=e?.closest('details');if(d)d.open=true;e?.focus();return false},
- page:id=>{page=id},tab:id=>{tab=id;group=story=shownMark=profile=dm=share=examOpen=openCom=topic=attachFor=folderForm=null;pollOpen=false;ptab='posts';newChat=findOn=gForm=false;chatQ=findQ='';ginfo=null},
+ page:id=>{page=id},tab:id=>{cd=null;tab=id;group=story=shownMark=profile=dm=share=examOpen=openCom=topic=attachFor=folderForm=null;pollOpen=false;ptab='posts';newChat=findOn=gForm=false;chatQ=findQ='';ginfo=null},
  profile:id=>{profile=id||null;share=null;ptab='posts'},dm:id=>{dm=id||null;attachFor=null;profile=null;tab='groups';chatTab='private'},chatTab:id=>{chatTab=id;group=dm=null},share:id=>{share=id||null},examOpen:id=>{examOpen=id||null},
 story:id=>{story=id},open:id=>{group=id||null;ginfo=null;topic=null;attachFor=null},reload:async()=>{await loadMe()},
  signup:async()=>{const[n,un,e,p]=need('rn','un','em','pw');if(p.length<8)throw new Error('የይለፍ ቃሉ ቢያንስ 8 ይሁን');
@@ -825,7 +865,7 @@ schoolYes:id=>q(db.rpc('set_school_status',{s:+id,st:'approved'})),schoolNo:id=>
     else await q(db.from('dms').insert({...row,recipient:dm,reply_to:replyTo?.k==='d'?replyTo.id:null}));
     replyTo=null}catch(x){toast(x.message)}await render()};
   recObj.start();return false},
- gbc:id=>{gb.c=id?+id:null;gb.v=null;gb.s=null;gb.t=null;gbReset()},mst:id=>{msT=id},gbt:id=>{gb.t=id;gbReset()},gbs:id=>{gb.s=id;gbReset()},gbv:id=>{gb.v=id;gbReset()},
+ gbc:id=>{gb.c=id?+id:null;gb.v=null;gb.s=null;gb.t=null;gbReset()},mst:id=>{msT=id},dmt:id=>{dmS.t=id},dmc:id=>{dmS.c=id?+id:null},dmCard:id=>{cd={sid:id,cid:dmS.c,t:dmS.t}},openCard:id=>{const[s,c]=id.split('|');cd={sid:s,cid:+c,t:msT}},closeCard:()=>{cd=null},printCard:()=>{window.print();return false},gbt:id=>{gb.t=id;gbReset()},gbs:id=>{gb.s=id;gbReset()},gbv:id=>{gb.v=id;gbReset()},
  atc:id=>{gbCollect();const v=gb.cur[id]||'p';gb.at[id]={p:'a',a:'l',l:'p'}[v]},
  addDay:()=>{const d=val('gnd');if(!d||d>new Date().toLocaleDateString('en-CA'))throw new Error('ቀን ይምረጡ (ከዛሬ በኋላ አይሆንም)');if(!gb.nd.includes(d))gb.nd.push(d)},
  addItem:()=>{gbCollect();const n=Math.max(...gb.items)+1;if(n>40)throw new Error('ከ40 አምድ አይበልጥም');gb.ni.push(n);gb.cf[n]={max:gb.cfNow[n-1]?.max??KD[gb.v],label:''}},
